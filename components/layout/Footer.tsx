@@ -173,7 +173,7 @@ export function Footer({ socialLinks = [] }: FooterProps) {
                 />
               </div>
               <span className="text-base font-black text-neutral-900">
-                Apex Modular Construction (16481043 Canada Inc.)
+                Apex Modular Construction
               </span>
             </Link>
             <p className="max-w-sm text-sm leading-relaxed font-bold text-neutral-900">
@@ -188,11 +188,11 @@ export function Footer({ socialLinks = [] }: FooterProps) {
               <div className="flex items-center gap-3">
                 <Phone className="h-4 w-4 shrink-0 text-[#EA580C]" />
                 <div className="flex items-center gap-2">
-                  <a href="tel:+12898168314" className="inline-block py-1 transition-colors hover:text-[#EA580C]">
-                    +1 289 816 8314
+                  <a href="tel:+14385426795" className="inline-block py-1 transition-colors hover:text-[#EA580C]">
+                    +1 438 542 6795
                   </a>
                   <span className="text-neutral-400">|</span>
-                  <a href="https://wa.me/12898168314" target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:text-emerald-600 transition-colors font-bold flex items-center gap-1">
+                  <a href="https://wa.me/14385426795" target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:text-emerald-600 transition-colors font-bold flex items-center gap-1">
                     WhatsApp
                   </a>
                 </div>
@@ -289,7 +289,7 @@ export function Footer({ socialLinks = [] }: FooterProps) {
       <div className="border-t border-neutral-200 bg-neutral-50">
         <div className="container mx-auto flex flex-col items-center justify-between gap-3 px-6 py-4 text-xs font-bold text-neutral-900 sm:flex-row">
           <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-4">
-            <p>© {currentYear} Apex Modular Construction (16481043 Canada Inc.). All rights reserved.</p>
+            <p>© {currentYear} Apex Modular Construction. All rights reserved.</p>
             <span className="hidden text-neutral-400 sm:inline">|</span>
             <Link href="/privacy" className="inline-block py-1 transition-colors hover:text-[#EA580C]">
               Privacy Policy

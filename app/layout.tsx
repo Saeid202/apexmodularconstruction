@@ -38,13 +38,9 @@ export const metadata: Metadata = {
   creator: "Apex Modular Construction",
   publisher: "Apex Modular Construction",
   metadataBase: new URL("https://apexmodularconstruction.com"),
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "en_CA",
-    url: "https://apexmodularconstruction.com",
     siteName: "Apex Modular Construction",
     title: "Apex Modular Construction - Prefabricated Homes & Materials Marketplace",
     description:

@@ -17,6 +17,13 @@ export interface GetProductsOptions {
   searchQuery?: string;
 }
 
+export interface ProductSitemapEntry {
+  slug: string;
+  category_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export async function getProducts(options: GetProductsOptions = {}): Promise<{
   data: ProductWithRelations[] | null;
   error: string | null;
@@ -80,6 +87,42 @@ export async function getProducts(options: GetProductsOptions = {}): Promise<{
   } catch (err) {
     console.error("Unexpected error fetching products:", err);
     return { data: null, error: "Failed to fetch products" };
+  }
+}
+
+export async function getProductSitemapEntries(): Promise<{
+  data: ProductSitemapEntry[] | null;
+  error: string | null;
+}> {
+  try {
+    const supabase = createPublicClient();
+    if (!supabase) return { data: null, error: "Supabase not configured" };
+
+    const pageSize = 1000;
+    const entries: ProductSitemapEntry[] = [];
+
+    for (let start = 0; ; start += pageSize) {
+      const { data, error } = await supabase
+        .from("products")
+        .select("slug, category_id, created_at, updated_at")
+        .eq("status", "active")
+        .order("id", { ascending: true })
+        .range(start, start + pageSize - 1);
+
+      if (error) {
+        console.error("Error fetching product sitemap entries:", error);
+        return { data: null, error: error.message };
+      }
+
+      const page = data ?? [];
+      entries.push(...page);
+      if (page.length < pageSize) break;
+    }
+
+    return { data: entries, error: null };
+  } catch (err) {
+    console.error("Unexpected error fetching product sitemap entries:", err);
+    return { data: null, error: "Failed to fetch product sitemap entries" };
   }
 }
 

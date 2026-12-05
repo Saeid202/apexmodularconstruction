@@ -13,6 +13,7 @@ interface Message {
 }
 
 import { KitchenStudio } from "./KitchenStudio";
+import { createEmptyProject, type ProjectState } from "@/lib/apex-ai/project/projectSchema";
 
 const ACTION_CARDS = [
   {
@@ -45,9 +46,8 @@ export function ApexAIAssistant({ showHeader = true }: ApexAIAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [showPropertyAnalysis, setShowPropertyAnalysis] = useState(false);
   const [activeMode, setActiveMode] = useState<"chat" | "kitchen_design" | null>(null);
-  const [userLocation, setUserLocation] = useState<string | null>(null);
+  const [project, setProject] = useState<ProjectState>(createEmptyProject);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -75,34 +75,23 @@ export function ApexAIAssistant({ showHeader = true }: ApexAIAssistantProps) {
         body: JSON.stringify({
           message: messageText,
           conversationHistory: messages,
+          project,
         }),
       });
 
       if (!response.ok) throw new Error("Failed to get response");
 
       const data = await response.json();
-      
-      // Detect if the AI recognized a Canadian property analysis intent
-      const shouldOfferPropertyAnalysis = 
-        data.message.toLowerCase().includes("ontario") ||
-        data.message.toLowerCase().includes("canada") ||
-        data.message.toLowerCase().includes("property") ||
-        data.message.toLowerCase().includes("zoning") ||
-        data.message.toLowerCase().includes("permit");
 
       const assistantMessage: Message = {
         role: "assistant",
         content: data.message,
-        showPropertyAnalysisButton: shouldOfferPropertyAnalysis && !showPropertyAnalysis,
+        showPropertyAnalysisButton: false,
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
 
-      // Extract location if mentioned
-      if (messageText.toLowerCase().includes("land in")) {
-        const match = messageText.match(/land in\s+([A-Za-z\s]+)/i);
-        if (match) setUserLocation(match[1].trim());
-      }
+      if (data.project) setProject(data.project);
     } catch (error) {
       console.error("Error:", error);
       setMessages((prev) => [
@@ -117,17 +106,9 @@ export function ApexAIAssistant({ showHeader = true }: ApexAIAssistantProps) {
     }
   };
 
-  const handlePropertyAnalysis = () => {
-    setShowPropertyAnalysis(true);
-    // Redirect or open the property analysis page
-    window.location.href = "/property-feasibility";
-  };
-
   const handleActionSelect = (action: string) => {
     if (action === "kitchen_design") {
       setActiveMode("kitchen_design");
-    } else if (action === "permit_assistant") {
-      handlePropertyAnalysis();
     } else {
       sendMessage("I want to design a modular home. Where do I start?");
     }
@@ -183,7 +164,7 @@ export function ApexAIAssistant({ showHeader = true }: ApexAIAssistantProps) {
               </div>
 
               {/* Suggested Prompts / Action Cards */}
-              <div className="mb-10 w-full max-w-xl">
+              <div hidden className="mb-10 w-full max-w-xl">
                 <p className="mb-4 text-[11px] font-semibold tracking-[0.16em] text-neutral-400 uppercase">
                   What would you like to build?
                 </p>
@@ -230,18 +211,6 @@ export function ApexAIAssistant({ showHeader = true }: ApexAIAssistantProps) {
                         </div>
                         <div className="flex-1">
                           <p className="text-gray-900 leading-relaxed text-sm">{msg.content}</p>
-                          {msg.showPropertyAnalysisButton && (
-                            <button
-                              onClick={handlePropertyAnalysis}
-                              className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-all shadow-sm hover:shadow-md text-white"
-                              style={{
-                                backgroundColor: CP_PURPLE,
-                              }}
-                            >
-                              Analyze My Property
-                              <ArrowRight className="w-4 h-4" />
-                            </button>
-                          )}
                         </div>
                       </div>
                     )}

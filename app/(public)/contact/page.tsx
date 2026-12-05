@@ -49,9 +49,6 @@ export default async function ContactPage() {
               <Building2 className="h-6 w-6 text-[#1F2937]" />
               Apex Modular Construction
             </h2>
-            <p className="text-gray-500 text-sm mt-1">
-              16481043 Canada Inc.
-            </p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-8">
@@ -79,8 +76,8 @@ export default async function ContactPage() {
                 Call or message us directly:
               </p>
               <div className="text-sm font-semibold space-y-1">
-                <a href="tel:+12898168314" className="block text-gray-900 hover:text-[#1F2937]">
-                  +1 (289) 816-8314
+                <a href="tel:+14385426795" className="block text-gray-900 hover:text-[#1F2937]">
+                  +1 (438) 542-6795
                 </a>
                 <WhatsAppLink className="inline-flex items-center gap-1.5 text-emerald-600 hover:text-emerald-700 font-bold">
                   Message on WhatsApp

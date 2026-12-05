@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState, useRef, useEffect } from 'react'
-import { Building2, ChevronDown, Wrench, ShieldCheck, Archive } from 'lucide-react'
+import { Building2, ChevronDown, Wrench, ShieldCheck } from 'lucide-react'
 
 const PURPLE = '#1F2937'
 
@@ -81,15 +81,6 @@ export function Navigation({ className, onLinkClick }: NavigationProps) {
           <Link href="/building-designer" onClick={() => onLinkClick?.()} className={linkClass}>
             <Building2 className="mr-1.5 h-4 w-4" />
             Design Your Building
-            <span className="absolute bottom-1 left-4 right-4 h-0.5 bg-[#F59E0B] scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-full" />
-          </Link>
-        </li>
-
-        {/* Cabinet Designer */}
-        <li>
-          <Link href="/cabinet-designer" onClick={() => onLinkClick?.()} className={linkClass}>
-            <Archive className="mr-1.5 h-4 w-4" />
-            Design Your Cabinet
             <span className="absolute bottom-1 left-4 right-4 h-0.5 bg-[#F59E0B] scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-full" />
           </Link>
         </li>

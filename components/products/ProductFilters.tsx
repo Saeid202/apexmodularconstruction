@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 
@@ -22,6 +23,11 @@ interface ProductFiltersProps {
   priceRange: [number, number];
   onPriceChange: (range: [number, number]) => void;
   defaultCategory?: string;
+}
+
+function getCategoryHref(slug: string) {
+  if (slug === "pre-fabricated" || slug === "prefabricated") return "/products";
+  return `/products?category=${encodeURIComponent(slug)}`;
 }
 
 function FilterHeading({ children }: { children: React.ReactNode }) {
@@ -76,7 +82,8 @@ export function ProductFilters({
           {categories.map((cat) => (
             <li key={cat.slug} className="space-y-1">
               <div className="flex items-center gap-1">
-                <button
+                <Link
+                  href={getCategoryHref(cat.slug)}
                   onClick={() => {
                     onCategoryChange(cat.slug);
                     if (cat.subcategories) {
@@ -101,7 +108,7 @@ export function ProductFilters({
                   >
                     {cat.count}
                   </span>
-                </button>
+                </Link>
 
                 {cat.subcategories && cat.subcategories.length > 0 && (
                   <button
@@ -131,7 +138,8 @@ export function ProductFilters({
                 <ul className="pl-4 mt-1 space-y-1 border-l border-gray-200 ml-3 animate-in fade-in slide-in-from-top-1 duration-200">
                   {cat.subcategories.map((sub) => (
                     <li key={sub.slug}>
-                      <button
+                      <Link
+                        href={getCategoryHref(sub.slug)}
                         onClick={() => onCategoryChange(sub.slug)}
                         className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex justify-between items-center gap-2 ${
                           selectedCategory === sub.slug
@@ -150,7 +158,7 @@ export function ProductFilters({
                         >
                           {sub.count}
                         </span>
-                      </button>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -184,13 +192,14 @@ export function ProductFilters({
 
       {/* Clear filters */}
       {isFiltered && (
-        <button
+        <Link
+          href={getCategoryHref(defaultCategory)}
           onClick={() => { onCategoryChange(defaultCategory); onPriceChange([0, 50000]); }}
           className="w-full text-sm font-semibold py-2.5 rounded-xl border transition-all hover:bg-[#D4AF37]/5"
           style={{ borderColor: 'rgba(212,175,55,0.5)', color: '#D4AF37' }}
         >
           Clear all filters
-        </button>
+        </Link>
       )}
     </div>
   );

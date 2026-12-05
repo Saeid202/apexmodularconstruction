@@ -1,16 +1,80 @@
 import { Metadata } from "next";
 import { ProductCatalog } from "./ProductCatalog";
 import { getProducts, getCategories } from "@/app/actions/products";
-import { mockProducts } from "@/lib/mock-data";
 import type { ProductWithRelations, CategoryData } from "@/types";
+import { getPlainSeoText, SITE_ORIGIN, truncateSeoText } from "@/lib/seo/products";
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Products",
-  description: "Browse our catalog of construction materials and industrial robots. Quality products from trusted Chinese suppliers, shipped to Canada.",
+type ProductsSearchParams = {
+  category?: string | string[];
 };
+
+function getCategoryParam(searchParams: ProductsSearchParams) {
+  const category = searchParams.category;
+  return Array.isArray(category) ? category[0] : category;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<ProductsSearchParams>;
+}): Promise<Metadata> {
+  const categorySlug = getCategoryParam(await searchParams);
+  const { data: categories } = await getCategories();
+  const category = categories?.find((item) => item.slug === categorySlug);
+  const isPrefabAlias = categorySlug === "pre-fabricated" || categorySlug === "prefabricated";
+
+  let title = "Prefabricated Modular Buildings";
+  let description = "Browse prefabricated modular buildings and homes. Compare layouts, floor areas, specifications, pricing, and quote options.";
+  let image: string | undefined;
+  let shouldIndex = true;
+
+  if (categorySlug === "all-materials") {
+    title = "Construction Materials";
+    description = "Browse construction materials for building projects, including structural systems, doors, windows, and finishes.";
+  } else if (categorySlug && ["pre-fabricated", "prefabricated"].includes(categorySlug)) {
+    title = "Prefabricated Modular Buildings";
+  } else if (category) {
+    title = `${category.name} Products`;
+    description = truncateSeoText(
+      getPlainSeoText(category.description ?? "") ||
+        `Browse ${category.name.toLowerCase()} products and compare specifications, pricing, and order options.`
+    );
+    image = category.image_url ?? undefined;
+  } else if (categorySlug) {
+    shouldIndex = false;
+  }
+
+  const canonicalUrl =
+    isPrefabAlias || (categorySlug && !category)
+      ? `${SITE_ORIGIN}/products`
+      : categorySlug
+        ? `${SITE_ORIGIN}/products?category=${encodeURIComponent(categorySlug)}`
+        : `${SITE_ORIGIN}/products`;
+  const socialTitle = `${title} | Apex Modular Construction`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: canonicalUrl },
+    robots: shouldIndex ? undefined : { index: false, follow: true },
+    openGraph: {
+      type: "website",
+      title: socialTitle,
+      description,
+      url: canonicalUrl,
+      ...(image ? { images: [image] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: socialTitle,
+      description,
+      ...(image ? { images: [image] } : {}),
+    },
+  };
+}
 
 // Transform database product to application type
 function transformProduct(dbProduct: NonNullable<Awaited<ReturnType<typeof getProducts>>["data"]>[number]): ProductWithRelations {
@@ -66,10 +130,10 @@ function transformProduct(dbProduct: NonNullable<Awaited<ReturnType<typeof getPr
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<ProductsSearchParams>;
 }) {
   const params = await searchParams;
-  const categoryParam = params.category || null;
+  const categoryParam = getCategoryParam(params) || null;
 
   // Try to fetch from Supabase
   const [productsResult, categoriesResult] = await Promise.all([
@@ -93,6 +157,7 @@ export default async function ProductsPage({
 
   return (
     <ProductCatalog
+      key={categoryParam ?? "default"}
       initialProducts={products}
       categories={categories}
       categoryParam={categoryParam}

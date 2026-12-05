@@ -3,6 +3,14 @@ import { notFound } from 'next/navigation'
 import { getProductBySlug } from '@/app/actions/products'
 
 import { mockProducts } from '@/lib/mock-data'
+import {
+  getProductCanonicalUrl,
+  getProductJsonLd,
+  getProductSeoDescription,
+  getProductSeoTitle,
+  serializeJsonLd,
+  SITE_ORIGIN,
+} from '@/lib/seo/products'
 import type { ProductWithRelations } from '@/types'
 import { ProductDetailWrapper } from './ProductDetailWrapper'
 
@@ -197,13 +205,45 @@ function transformProduct(
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const result = await getProductBySlug(slug)
-  if (result.data) {
+  const product = result.data
+    ? transformProduct(result.data)
+    : mockProducts.find((mockProduct) => mockProduct.slug === slug)
+  if (product) {
+    const canonicalUrl = getProductCanonicalUrl(product.slug)
+    const title = getProductSeoTitle(product)
+    const description = getProductSeoDescription(product)
+    const socialTitle = `${title} | Apex Modular Construction`
+    const images = product.images
+      .filter((image) => image.url)
+      .slice(0, 4)
+      .map((image) => ({
+        url: image.url,
+        alt: image.altText || product.name,
+      }))
+
     return {
-      title: result.data.name,
-      description: result.data.description ?? `${result.data.name} - ${result.data.price} CAD`,
+      title,
+      description,
+      alternates: { canonical: canonicalUrl },
+      openGraph: {
+        type: 'website',
+        title: socialTitle,
+        description,
+        url: canonicalUrl,
+        images,
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: socialTitle,
+        description,
+        images: images.map((image) => image.url),
+      },
     }
   }
-  return { title: 'Product Not Found' }
+  return {
+    title: 'Product Not Found',
+    robots: { index: false, follow: true },
+  }
 }
 
 export async function generateStaticParams() {
@@ -238,9 +278,56 @@ export default async function ProductDetailPage({ params }: Props) {
     notFound()
   }
 
-
+  const canonicalUrl = getProductCanonicalUrl(product.slug)
+  const productJsonLd = getProductJsonLd(product, canonicalUrl)
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: SITE_ORIGIN,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Products',
+        item: `${SITE_ORIGIN}/products`,
+      },
+      ...(product.category.id
+        ? [{
+            '@type': 'ListItem',
+            position: 3,
+            name: product.category.name,
+            item: ['pre-fabricated', 'prefabricated'].includes(product.category.slug)
+              ? `${SITE_ORIGIN}/products`
+              : `${SITE_ORIGIN}/products?category=${encodeURIComponent(product.category.slug)}`,
+          }]
+        : []),
+      {
+        '@type': 'ListItem',
+        position: product.category.id ? 4 : 3,
+        name: product.name,
+        item: canonicalUrl,
+      },
+    ],
+  }
 
   // No page chrome here on purpose: the configurator owns the whole viewport
   // and provides its own top bar (see ConfiguratorTopBar / ConditionalShell).
-  return <ProductDetailWrapper product={product} />
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(productJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      />
+      <ProductDetailWrapper product={product} />
+    </>
+  )
 }

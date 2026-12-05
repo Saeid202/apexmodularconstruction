@@ -127,17 +127,6 @@ export function MobileMenu({
                     </Link>
                   </li>
 
-                  {/* Cabinet Designer */}
-                  <li>
-                    <Link
-                      href="/cabinet-designer"
-                      onClick={onClose}
-                      className="flex min-h-[44px] items-center rounded-lg px-4 text-base font-semibold text-[#1F2937] transition-colors hover:bg-[#FEF3C7]"
-                    >
-                      Design Your Cabinet
-                    </Link>
-                  </li>
-
                   {/* Services — expandable */}
                   <li>
                     <button

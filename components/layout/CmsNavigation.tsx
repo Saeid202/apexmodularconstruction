@@ -54,12 +54,22 @@ async function getCmsNavItems(): Promise<CmsNavItem[]> {
       open_in_new_tab: n.open_in_new_tab,
     }));
 
-    // Filter out pages that are already hardcoded in Navigation.tsx to prevent duplication
-    const hardcodedHrefs = ["/about", "/products", "/blog", "/contact", "/services", "/"];
+    // Keep CMS navigation from restoring hardcoded or intentionally hidden links.
+    const excludedHrefs = [
+      "/about",
+      "/products",
+      "/blog",
+      "/contact",
+      "/services",
+      "/",
+      "/cabinet-designer",
+    ];
     const filtered = [...pageNavItems, ...customNavItems].filter((item) => {
       const href = item.href.toLowerCase().trim();
-      const normalizedHref = href.startsWith("/") ? href : `/${href}`;
-      return !hardcodedHrefs.includes(normalizedHref);
+      const normalizedHref = (href.startsWith("/") ? href : `/${href}`)
+        .split(/[?#]/, 1)[0]
+        .replace(/\/+$/, "") || "/";
+      return !excludedHrefs.includes(normalizedHref);
     });
 
     return filtered;

@@ -456,14 +456,6 @@ export default function CabinetDesignerPage() {
 
   return (
     <main className="min-h-screen bg-[#F5F7F6] text-[#1B272B]">
-      <section className="border-b border-[#D6DFDC] bg-[#203238] px-5 pb-10 pt-28 text-white sm:px-8">
-        <div className="mx-auto max-w-7xl">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#B7D7C8]">Cargoplus Design Studio</p>
-          <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">Design your cabinet</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-6 text-[#D8E4E0] sm:text-base">Build a run of cabinets, adjust each unit&apos;s size, and pick materials and hardware before requesting a quote.</p>
-        </div>
-      </section>
-
       <section className="mx-auto grid max-w-7xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[minmax(300px,360px)_1fr]">
         <aside className="space-y-5 rounded-2xl border border-[#D6DFDC] bg-white p-5 shadow-sm">
           {sidebar}

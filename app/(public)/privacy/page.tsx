@@ -6,7 +6,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Privacy Policy - Apex Modular Construction",
-  description: "Privacy Policy for 16481043 Canada Inc. (operating as Apex Modular Construction). Learn how we collect, use, and share your personal information.",
+  description: "Privacy Policy for Apex Modular Construction. Learn how we collect, use, and share your personal information.",
 };
 
 const PURPLE = "#1F2937";
@@ -30,7 +30,7 @@ export default async function PrivacyPage() {
   }
 
   const staticContent = `
-    <p>At <strong>16481043 Canada Inc.</strong> (operating as <strong>Apex Modular Construction</strong>), we are committed to protecting the privacy of our customers. This Privacy Policy describes how we collect, use, and share your personal information.</p>
+    <p>At <strong>Apex Modular Construction</strong>, we are committed to protecting the privacy of our customers. This Privacy Policy describes how we collect, use, and share your personal information.</p>
     
     <h2>1. Information We Collect</h2>
     <p>We may collect personal information that you provide directly to us, including:</p>
@@ -62,7 +62,7 @@ export default async function PrivacyPage() {
     <h2>5. Contact Us</h2>
     <p>If you have any questions about this Privacy Policy or our data practices, please contact us at:</p>
     <p>
-      <strong>Legal Name:</strong> 16481043 Canada Inc.<br />
+      <strong>Business Name:</strong> Apex Modular Construction<br />
       <strong>Email:</strong> <a href="mailto:hello@apexmodularconstruction.com">hello@apexmodularconstruction.com</a><br />
       <strong>Phone:</strong> +1 289-816-8314
     </p>

@@ -135,7 +135,7 @@ export function confirmationEmailTemplate(
     </div>
 
     <div class="footer">
-      <p>&copy; 2026 Apex Modular Construction (16481043 Canada Inc.). All rights reserved.</p>
+      <p>&copy; 2026 Apex Modular Construction. All rights reserved.</p>
       <p>
         <a href="${BASE_URL}/contact">Contact Us</a>
       </p>
@@ -187,7 +187,7 @@ export function approvalEmailTemplate(
     </div>
 
     <div class="footer">
-      <p>&copy; 2026 Apex Modular Construction (16481043 Canada Inc.). All rights reserved.</p>
+      <p>&copy; 2026 Apex Modular Construction. All rights reserved.</p>
       <p>
         <a href="${BASE_URL}/contact">Contact Us</a>
       </p>
@@ -235,7 +235,7 @@ export function rejectionEmailTemplate(
     </div>
 
     <div class="footer">
-      <p>&copy; 2026 Apex Modular Construction (16481043 Canada Inc.). All rights reserved.</p>
+      <p>&copy; 2026 Apex Modular Construction. All rights reserved.</p>
       <p>
         <a href="${BASE_URL}/contact">Contact Us</a>
       </p>

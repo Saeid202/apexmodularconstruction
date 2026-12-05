@@ -40,7 +40,7 @@ export default async function AboutPage() {
     <div class="relative aspect-video rounded-xl overflow-hidden mb-8">
       <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1200&q=80" alt="Construction site" class="object-cover w-full h-full" />
     </div>
-    <p class="lead"><strong>Apex Modular Construction (16481043 Canada Inc.)</strong><br/>Building a Smarter Future for Construction</p>
+    <p class="lead"><strong>Apex Modular Construction</strong><br/>Building a Smarter Future for Construction</p>
     <p>Apex Modular Construction is a technology-driven construction platform transforming the way buildings are designed, manufactured, and delivered.</p>
     <p>The traditional construction industry is fragmented. Architects, engineers, contractors, material suppliers, manufacturers, distributors, and developers often operate through disconnected systems—creating unnecessary costs, delays, waste, and complexity.</p>
     <p><strong>Apex is building a different model.</strong></p>

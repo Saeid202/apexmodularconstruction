@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductFilters } from "@/components/products/ProductFilters";
 import type { ProductWithRelations, CategoryData } from "@/types";
@@ -91,24 +91,16 @@ export function ProductCatalog({ initialProducts, categories, categoryParam }: P
   }, [isPrefabMode, initialProducts, categories]);
 
   const defaultCategory = isPrefabMode ? "pre-fabricated" : "all-materials";
-  const [selectedCategory, setSelectedCategory] = useState<string>(defaultCategory);
+  const validCategoryParam =
+    categoryParam === "all-materials" ||
+    categories.some((category) => category.slug === categoryParam);
+  const initialSelectedCategory = isPrefabMode
+    ? "pre-fabricated"
+    : validCategoryParam && categoryParam
+      ? categoryParam
+      : "all-materials";
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialSelectedCategory);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 50000]);
-
-  // Sync state when mode/categoryParam changes
-  useEffect(() => {
-    if (isPrefabMode) {
-      setSelectedCategory("pre-fabricated");
-    } else {
-      const isValidCat = categories.some(
-        (c) => c.slug === categoryParam && c.slug !== "pre-fabricated" && c.slug !== "prefabricated"
-      );
-      if (isValidCat) {
-        setSelectedCategory(categoryParam!);
-      } else {
-        setSelectedCategory("all-materials");
-      }
-    }
-  }, [categoryParam, isPrefabMode, categories]);
 
   const filteredProducts = useMemo(() => {
     return initialProducts.filter((p) => {
@@ -159,6 +151,26 @@ export function ProductCatalog({ initialProducts, categories, categoryParam }: P
   }, [virtualCategories, selectedCategory]);
 
   const isPriceFiltered = priceRange[0] > 0 || priceRange[1] < 50000;
+  const selectedCategoryDescription = categories.find(
+    (category) => category.slug === selectedCategory
+  )?.description;
+  const heading =
+    selectedCategory === "pre-fabricated"
+      ? "Prefabricated Modular Buildings"
+      : selectedCategory === "all-materials"
+        ? "Construction Materials"
+        : selectedCategoryData
+          ? `${selectedCategoryData.name} Products`
+          : "Our Products";
+  const categoryDescription =
+    selectedCategoryDescription?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() ||
+    (selectedCategory === "pre-fabricated"
+      ? "Explore modular buildings and homes, with specifications, pricing, and quote options for your project."
+      : selectedCategory === "all-materials"
+        ? "Browse construction materials and compare products for your building project."
+        : selectedCategoryData
+          ? `Browse ${selectedCategoryData.name.toLowerCase()} and compare available products.`
+          : "");
 
   return (
     <div>
@@ -170,8 +182,11 @@ export function ProductCatalog({ initialProducts, categories, categoryParam }: P
 
         <div className="container mx-auto px-4 py-2.5 md:px-6 md:py-4 flex flex-col items-center text-center transition-all duration-300 relative z-10">
           <h1 className="text-xl md:text-3xl font-extrabold text-[#1a1a2e] tracking-tight">
-            Our <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1F2937] to-[#1F2937]">{isPrefabMode ? "Buildings" : "Materials"}</span>
+            {heading}
           </h1>
+          {categoryDescription && (
+            <p className="mt-1 max-w-3xl text-sm text-gray-600">{categoryDescription}</p>
+          )}
         </div>
       </div>
 
