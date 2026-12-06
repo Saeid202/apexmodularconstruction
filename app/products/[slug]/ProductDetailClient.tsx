@@ -785,6 +785,56 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
             </div>
           </div>
 
+          {product.slug === 'apexr5-modular-tiny-house' && (
+            <section aria-labelledby="apexr5-faq-heading" className="mt-8 border-t border-gray-200 pt-8">
+              <h2 id="apexr5-faq-heading" className="text-xl font-black text-gray-900">
+                Frequently Asked Questions
+              </h2>
+              <div className="mt-5 grid gap-6 text-sm leading-relaxed text-gray-600">
+                <div>
+                  <h3 className="font-bold text-gray-900">How much does the Apexr5 cost?</h3>
+                  <p className="mt-1">
+                    The Apexr5 Modular Tiny House is listed at <strong>$38,000 CAD per unit</strong>.
+                    Request a project quote for the total cost at your site.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900">What&rsquo;s included in the $38,000 CAD price?</h3>
+                  <p className="mt-1">
+                    Ask Apex for an itemized quote confirming which fixtures, finishes, and equipment
+                    come with the unit, along with any additional charges for delivery or installation.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900">Can you deliver the Apexr5 to my property in Canada?</h3>
+                  <p className="mt-1">
+                    Send us your postal code and any details about access to your property. We&rsquo;ll
+                    confirm whether we can deliver to your site and provide a shipping quote.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900">Can Apex help me find an installer?</h3>
+                  <p className="mt-1">
+                    Use the{' '}
+                    <Link href="/hire-installers" className="font-bold text-amber-700 hover:underline">
+                      Hire an installer
+                    </Link>{' '}
+                    link on this page to get started. Share your project location and site details so
+                    the installer can confirm the scope of work and provide an estimate.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900">Where can I see the floor plan and dimensions?</h3>
+                  <p className="mt-1">
+                    Open the <strong>Floor Plans</strong> tab to see the Apexr5 layout. Contact us for
+                    the exterior dimensions and interior floor area if you&rsquo;re checking whether
+                    the unit fits your property.
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
+
           {product.description && (
             <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
               <h2 className="mb-3 text-lg font-black text-gray-900">About this product</h2>

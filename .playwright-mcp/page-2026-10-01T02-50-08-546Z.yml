@@ -1,0 +1,96 @@
+- generic [active] [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - generic [ref=f1e4]:
+      - link [ref=f1e5] [cursor=pointer]:
+        - /url: /
+        - img "Apex Modular Construction" [ref=f1e7]
+      - navigation [ref=f1e9]:
+        - list [ref=f1e10]:
+          - listitem [ref=f1e11]:
+            - link "Buildings" [ref=f1e12] [cursor=pointer]:
+              - /url: /products
+          - listitem [ref=f1e13]:
+            - link "Materials" [ref=f1e14] [cursor=pointer]:
+              - /url: /products?category=all-materials
+          - listitem [ref=f1e15]:
+            - link "Design Your Building" [ref=f1e16] [cursor=pointer]:
+              - /url: /building-designer
+          - listitem [ref=f1e21]:
+            - link "Design Your Cabinet" [ref=f1e22] [cursor=pointer]:
+              - /url: /cabinet-designer
+          - listitem [ref=f1e26]:
+            - link "Contact Us" [ref=f1e27] [cursor=pointer]:
+              - /url: /contact
+      - generic [ref=f1e28]:
+        - link "Shopping cart" [ref=f1e29] [cursor=pointer]:
+          - /url: /cart
+        - button "Enable notifications" [ref=f1e36]: Notifications
+  - main [ref=f1e41]
+  - contentinfo [ref=f1e66]:
+    - generic [ref=f1e69]:
+      - generic [ref=f1e70]:
+        - link "Apex Modular Construction Apex Modular Construction (16481043 Canada Inc.)" [ref=f1e71] [cursor=pointer]:
+          - /url: /
+          - img "Apex Modular Construction" [ref=f1e73]
+          - generic [ref=f1e74]: Apex Modular Construction (16481043 Canada Inc.)
+        - paragraph [ref=f1e75]: Your trusted partner for quality prefabricated structures and construction solutions — direct from factory to your Canadian site.
+        - generic [ref=f1e76]:
+          - generic [ref=f1e77]: 1050 King St W 1st Floor, Toronto, ON M6K 0C7
+          - generic [ref=f1e85]:
+            - link "+1 289 816 8314" [ref=f1e86] [cursor=pointer]:
+              - /url: tel:+12898168314
+            - generic [ref=f1e87]: "|"
+            - link "WhatsApp" [ref=f1e88] [cursor=pointer]:
+              - /url: https://wa.me/12898168314
+          - link "hello@apexmodularconstruction.com" [ref=f1e93] [cursor=pointer]:
+            - /url: mailto:hello@apexmodularconstruction.com
+        - generic [ref=f1e94]:
+          - link "Linkedin" [ref=f1e95] [cursor=pointer]:
+            - /url: https://www.linkedin.com/company/apexmodularconstruction/
+          - link "Facebook" [ref=f1e98] [cursor=pointer]:
+            - /url: https://www.facebook.com/
+      - generic [ref=f1e101]:
+        - generic [ref=f1e102]:
+          - paragraph [ref=f1e104]: Quick Links
+          - list [ref=f1e106]:
+            - listitem [ref=f1e107]:
+              - link "About Us" [ref=f1e108] [cursor=pointer]:
+                - /url: /about
+            - listitem [ref=f1e109]:
+              - link "Buildings" [ref=f1e110] [cursor=pointer]:
+                - /url: /products
+            - listitem [ref=f1e111]:
+              - link "Materials" [ref=f1e112] [cursor=pointer]:
+                - /url: /products?category=all-materials
+            - listitem [ref=f1e113]:
+              - link "Construction Solutions" [ref=f1e114] [cursor=pointer]:
+                - /url: /services/construction-solutions
+            - listitem [ref=f1e115]:
+              - link "CSA Certification" [ref=f1e116] [cursor=pointer]:
+                - /url: /services/csa-certification
+            - listitem [ref=f1e117]:
+              - link "Property Feasibility" [ref=f1e118] [cursor=pointer]:
+                - /url: /property-feasibility
+            - listitem [ref=f1e119]:
+              - link "Blog" [ref=f1e120] [cursor=pointer]:
+                - /url: /blog
+            - listitem [ref=f1e121]:
+              - link "Contact Us" [ref=f1e122] [cursor=pointer]:
+                - /url: /contact
+        - generic [ref=f1e123]:
+          - paragraph [ref=f1e125]: Partners
+          - list [ref=f1e127]:
+            - listitem [ref=f1e128]:
+              - button "Become an Architect" [ref=f1e129] [cursor=pointer]
+            - listitem [ref=f1e130]:
+              - button "Become an Affiliate" [ref=f1e131] [cursor=pointer]
+    - generic [ref=f1e133]:
+      - generic [ref=f1e134]:
+        - paragraph [ref=f1e135]: © 2026 Apex Modular Construction (16481043 Canada Inc.). All rights reserved.
+        - generic [ref=f1e136]: "|"
+        - link "Privacy Policy" [ref=f1e137] [cursor=pointer]:
+          - /url: /privacy
+      - paragraph [ref=f1e138]: Prices in CAD. HST/GST calculated at checkout.
+  - button "Open Apex AI assistant" [ref=f1e140]
+  - button "Open Next.js Dev Tools" [ref=f1e149] [cursor=pointer]
+  - alert [ref=f1e153]

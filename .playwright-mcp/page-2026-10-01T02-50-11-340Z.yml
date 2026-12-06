@@ -1,0 +1,447 @@
+- generic [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - generic [ref=f1e4]:
+      - link [ref=f1e5] [cursor=pointer]:
+        - /url: /
+        - img "Apex Modular Construction" [ref=f1e7]
+      - navigation [ref=f1e9]:
+        - list [ref=f1e10]:
+          - listitem [ref=f1e11]:
+            - link "Buildings" [ref=f1e12] [cursor=pointer]:
+              - /url: /products
+          - listitem [ref=f1e13]:
+            - link "Materials" [ref=f1e14] [cursor=pointer]:
+              - /url: /products?category=all-materials
+          - listitem [ref=f1e15]:
+            - link "Design Your Building" [ref=f1e16] [cursor=pointer]:
+              - /url: /building-designer
+          - listitem [ref=f1e21]:
+            - link "Design Your Cabinet" [ref=f1e22] [cursor=pointer]:
+              - /url: /cabinet-designer
+          - listitem [ref=f1e26]:
+            - link "Contact Us" [ref=f1e27] [cursor=pointer]:
+              - /url: /contact
+      - generic [ref=f1e28]:
+        - link "Shopping cart" [ref=f1e29] [cursor=pointer]:
+          - /url: /cart
+        - generic [ref=f1e34]:
+          - generic [ref=f1e35]:
+            - button "Install Apex Modular Construction app" [ref=f1e154]: Install App
+            - button "Enable notifications" [ref=f1e36]: Notifications
+          - button "Login" [ref=f1e158] [cursor=pointer]
+  - main [ref=f1e41]:
+    - region "Featured" [ref=f1e159]:
+      - group "Featured buildings" [ref=f1e160]:
+        - list [ref=f1e161]:
+          - listitem "1 of 1" [ref=f1e162]:
+            - generic [ref=f1e163]:
+              - img "Design It Online. Built in the Factory. Delivered to your site." [ref=f1e164]
+              - generic [ref=f1e168]:
+                - heading "Design It Online. Built in the Factory. Delivered to your site." [level=1] [ref=f1e169]
+                - paragraph [ref=f1e170]: Prefabricated homes and modular buildings, CSA-aligned for Canada.
+                - generic [ref=f1e171]:
+                  - link "Explore Models" [ref=f1e172] [cursor=pointer]:
+                    - /url: /products
+                  - link "Talk to a Specialist" [ref=f1e173] [cursor=pointer]:
+                    - /url: /contact
+    - list [ref=f1e176]:
+      - listitem [ref=f1e177]: CSA A277
+      - listitem [ref=f1e178]: CSA Z240
+      - listitem [ref=f1e179]: National Building Code
+      - listitem [ref=f1e180]: EPC Project Delivery
+      - listitem [ref=f1e181]: China → Canada Logistics
+    - region [ref=f1e182]:
+      - generic [ref=f1e183]:
+        - generic [ref=f1e184]:
+          - generic [ref=f1e185]:
+            - heading "Our Models" [level=2] [ref=f1e186]
+            - paragraph [ref=f1e187]: Configure a building online, then let us manufacture and deliver it to spec.
+          - link "View full catalogue" [ref=f1e188] [cursor=pointer]:
+            - /url: /products
+        - generic [ref=f1e191]:
+          - generic [ref=f1e192]:
+            - generic [ref=f1e193]:
+              - link [ref=f1e194] [cursor=pointer]:
+                - /url: /products/apex-lakewood-model-a-3937
+                - img "APEX LAKEWOOD™ Model A-3937" [ref=f1e195]
+                - img "APEX LAKEWOOD™ Model A-3937" [ref=f1e196]
+              - generic: Pre-fabricated
+              - button [ref=f1e197]
+            - generic [ref=f1e200]:
+              - link "APEX LAKEWOOD™ Model A-3937 🛏️ 3 Beds • 🛁 5 Baths • 📐 1740 sqft Request a quote" [ref=f1e201] [cursor=pointer]:
+                - /url: /products/apex-lakewood-model-a-3937
+                - heading "APEX LAKEWOOD™ Model A-3937" [level=3] [ref=f1e202]
+                - generic [ref=f1e203]:
+                  - generic [ref=f1e204]:
+                    - generic [ref=f1e205]: 🛏️
+                    - text: 3 Beds
+                  - generic [ref=f1e206]: •
+                  - generic [ref=f1e207]:
+                    - generic [ref=f1e208]: 🛁
+                    - text: 5 Baths
+                  - generic [ref=f1e209]: •
+                  - generic [ref=f1e210]:
+                    - generic [ref=f1e211]: 📐
+                    - text: 1740 sqft
+                - generic [ref=f1e212]: Request a quote
+              - generic [ref=f1e214]:
+                - link "Request a Quote" [ref=f1e215] [cursor=pointer]:
+                  - /url: /products/apex-lakewood-model-a-3937
+                - link "Details" [ref=f1e216] [cursor=pointer]:
+                  - /url: /products/apex-lakewood-model-a-3937
+          - generic [ref=f1e217]:
+            - generic [ref=f1e218]:
+              - link [ref=f1e219] [cursor=pointer]:
+                - /url: /products/double-layer-folding-house
+                - img "Double Layer Folding House" [ref=f1e220]
+              - generic: Pre-fabricated
+              - button [ref=f1e221]
+            - generic [ref=f1e224]:
+              - link "Double Layer Folding House 🛏️ 2 Beds • 🛁 1 Baths • 📐 1256 sqft From $0 CAD per Unit" [ref=f1e225] [cursor=pointer]:
+                - /url: /products/double-layer-folding-house
+                - heading "Double Layer Folding House" [level=3] [ref=f1e226]
+                - generic [ref=f1e227]:
+                  - generic [ref=f1e228]:
+                    - generic [ref=f1e229]: 🛏️
+                    - text: 2 Beds
+                  - generic [ref=f1e230]: •
+                  - generic [ref=f1e231]:
+                    - generic [ref=f1e232]: 🛁
+                    - text: 1 Baths
+                  - generic [ref=f1e233]: •
+                  - generic [ref=f1e234]:
+                    - generic [ref=f1e235]: 📐
+                    - text: 1256 sqft
+                - generic [ref=f1e236]:
+                  - generic [ref=f1e237]: From $0 CAD
+                  - generic [ref=f1e238]: per Unit
+              - generic [ref=f1e239]:
+                - button "Add Double Layer Folding House to cart" [ref=f1e240]: Add to Cart
+                - link "Details" [ref=f1e245] [cursor=pointer]:
+                  - /url: /products/double-layer-folding-house
+          - generic [ref=f1e246]:
+            - generic [ref=f1e247]:
+              - link [ref=f1e248] [cursor=pointer]:
+                - /url: /products/40-ft-folding-house-djqw
+                - img "40 FT folding house" [ref=f1e249]
+              - generic: Pre-fabricated
+              - button [ref=f1e250]
+            - generic [ref=f1e253]:
+              - link "40 FT folding house 🛏️ 2 Beds • 🛁 1 Baths • 📐 805.3 sqft From $18,000 CAD per Unit" [ref=f1e254] [cursor=pointer]:
+                - /url: /products/40-ft-folding-house-djqw
+                - heading "40 FT folding house" [level=3] [ref=f1e255]
+                - generic [ref=f1e256]:
+                  - generic [ref=f1e257]:
+                    - generic [ref=f1e258]: 🛏️
+                    - text: 2 Beds
+                  - generic [ref=f1e259]: •
+                  - generic [ref=f1e260]:
+                    - generic [ref=f1e261]: 🛁
+                    - text: 1 Baths
+                  - generic [ref=f1e262]: •
+                  - generic [ref=f1e263]:
+                    - generic [ref=f1e264]: 📐
+                    - text: 805.3 sqft
+                - generic [ref=f1e265]:
+                  - generic [ref=f1e266]: From $18,000 CAD
+                  - generic [ref=f1e267]: per Unit
+              - generic [ref=f1e268]:
+                - button "Add 40 FT folding house to cart" [ref=f1e269]: Add to Cart
+                - link "Details" [ref=f1e274] [cursor=pointer]:
+                  - /url: /products/40-ft-folding-house-djqw
+          - generic [ref=f1e275]:
+            - generic [ref=f1e276]:
+              - link [ref=f1e277] [cursor=pointer]:
+                - /url: /products/20-ft-folding-house
+                - img "20 FT folding house" [ref=f1e278]
+              - generic: Pre-fabricated
+              - button [ref=f1e279]
+            - generic [ref=f1e282]:
+              - link "20 FT folding house 🛏️ 1 Beds • 🛁 1 Baths • 📐 411.5 sqft Request a quote" [ref=f1e283] [cursor=pointer]:
+                - /url: /products/20-ft-folding-house
+                - heading "20 FT folding house" [level=3] [ref=f1e284]
+                - generic [ref=f1e285]:
+                  - generic [ref=f1e286]:
+                    - generic [ref=f1e287]: 🛏️
+                    - text: 1 Beds
+                  - generic [ref=f1e288]: •
+                  - generic [ref=f1e289]:
+                    - generic [ref=f1e290]: 🛁
+                    - text: 1 Baths
+                  - generic [ref=f1e291]: •
+                  - generic [ref=f1e292]:
+                    - generic [ref=f1e293]: 📐
+                    - text: 411.5 sqft
+                - generic [ref=f1e294]: Request a quote
+              - generic [ref=f1e296]:
+                - link "Request a Quote" [ref=f1e297] [cursor=pointer]:
+                  - /url: /products/20-ft-folding-house
+                - link "Details" [ref=f1e298] [cursor=pointer]:
+                  - /url: /products/20-ft-folding-house
+          - generic [ref=f1e299]:
+            - generic [ref=f1e300]:
+              - link [ref=f1e301] [cursor=pointer]:
+                - /url: /products/foldable-house-735
+                - img "Foldable House 735" [ref=f1e302]
+                - img "Foldable House 735" [ref=f1e303]
+              - generic: Pre-fabricated
+              - button [ref=f1e304]
+            - generic [ref=f1e307]:
+              - link "Foldable House 735 From $0 CAD per Unit" [ref=f1e308] [cursor=pointer]:
+                - /url: /products/foldable-house-735
+                - heading "Foldable House 735" [level=3] [ref=f1e309]
+                - generic [ref=f1e310]:
+                  - generic [ref=f1e311]: From $0 CAD
+                  - generic [ref=f1e312]: per Unit
+              - generic [ref=f1e313]:
+                - button "Add Foldable House 735 to cart" [ref=f1e314]: Add to Cart
+                - link "Details" [ref=f1e319] [cursor=pointer]:
+                  - /url: /products/foldable-house-735
+          - generic [ref=f1e320]:
+            - generic [ref=f1e321]:
+              - link [ref=f1e322] [cursor=pointer]:
+                - /url: /products/foldable-house-vera-house-2222
+                - img "Foldable house Vera House 2222" [ref=f1e323]
+                - img "Foldable house Vera House 2222" [ref=f1e324]
+              - generic: Pre-fabricated
+              - button [ref=f1e325]
+            - generic [ref=f1e328]:
+              - link "Foldable house Vera House 2222 🛏️ 2 Beds • 🛁 2 Baths • 📐 688.89 sqft From $53,000 CAD per Unit" [ref=f1e329] [cursor=pointer]:
+                - /url: /products/foldable-house-vera-house-2222
+                - heading "Foldable house Vera House 2222" [level=3] [ref=f1e330]
+                - generic [ref=f1e331]:
+                  - generic [ref=f1e332]:
+                    - generic [ref=f1e333]: 🛏️
+                    - text: 2 Beds
+                  - generic [ref=f1e334]: •
+                  - generic [ref=f1e335]:
+                    - generic [ref=f1e336]: 🛁
+                    - text: 2 Baths
+                  - generic [ref=f1e337]: •
+                  - generic [ref=f1e338]:
+                    - generic [ref=f1e339]: 📐
+                    - text: 688.89 sqft
+                - generic [ref=f1e340]:
+                  - generic [ref=f1e341]: From $53,000 CAD
+                  - generic [ref=f1e342]: per Unit
+              - generic [ref=f1e343]:
+                - button "Add Foldable house Vera House 2222 to cart" [ref=f1e344]: Add to Cart
+                - link "Details" [ref=f1e349] [cursor=pointer]:
+                  - /url: /products/foldable-house-vera-house-2222
+          - generic [ref=f1e350]:
+            - generic [ref=f1e351]:
+              - link [ref=f1e352] [cursor=pointer]:
+                - /url: /products/foldable-house-riviera-house-mh4094
+                - img "Foldable house Riviera House,MH4094" [ref=f1e353]
+                - img "Foldable house Riviera House,MH4094" [ref=f1e354]
+              - generic: Pre-fabricated
+              - button [ref=f1e355]
+            - generic [ref=f1e358]:
+              - link "Foldable house Riviera House,MH4094 From $0 CAD per Unit" [ref=f1e359] [cursor=pointer]:
+                - /url: /products/foldable-house-riviera-house-mh4094
+                - heading "Foldable house Riviera House,MH4094" [level=3] [ref=f1e360]
+                - generic [ref=f1e361]:
+                  - generic [ref=f1e362]: From $0 CAD
+                  - generic [ref=f1e363]: per Unit
+              - generic [ref=f1e364]:
+                - button "Add Foldable house Riviera House,MH4094 to cart" [ref=f1e365]: Add to Cart
+                - link "Details" [ref=f1e370] [cursor=pointer]:
+                  - /url: /products/foldable-house-riviera-house-mh4094
+          - generic [ref=f1e371]:
+            - generic [ref=f1e372]:
+              - link [ref=f1e373] [cursor=pointer]:
+                - /url: /products/foldable-house-vincent-house-modular-prefab-light-steel-frame-house-2117
+                - img "Foldable house Vincent House modular prefab light steel frame house 2117" [ref=f1e374]
+                - img "Foldable house Vincent House modular prefab light steel frame house 2117" [ref=f1e375]
+              - generic: Pre-fabricated
+              - button [ref=f1e376]
+            - generic [ref=f1e379]:
+              - link "Foldable house Vincent House modular prefab light steel frame house 2117 From $0 CAD per Unit" [ref=f1e380] [cursor=pointer]:
+                - /url: /products/foldable-house-vincent-house-modular-prefab-light-steel-frame-house-2117
+                - heading "Foldable house Vincent House modular prefab light steel frame house 2117" [level=3] [ref=f1e381]
+                - generic [ref=f1e382]:
+                  - generic [ref=f1e383]: From $0 CAD
+                  - generic [ref=f1e384]: per Unit
+              - generic [ref=f1e385]:
+                - button "Add Foldable house Vincent House modular prefab light steel frame house 2117 to cart" [ref=f1e386]: Add to Cart
+                - link "Details" [ref=f1e391] [cursor=pointer]:
+                  - /url: /products/foldable-house-vincent-house-modular-prefab-light-steel-frame-house-2117
+    - region [ref=f1e392]:
+      - heading "What else we do" [level=2] [ref=f1e393]
+      - group "Other Apex offerings" [ref=f1e395]:
+        - list [ref=f1e396]:
+          - listitem "1 of 3" [ref=f1e397]:
+            - generic [ref=f1e398]:
+              - img "Building Systems & Materials" [ref=f1e399]
+              - generic [ref=f1e403]:
+                - heading "Building Systems & Materials" [level=3] [ref=f1e404]
+                - paragraph [ref=f1e405]: Structural steel, wall and roof systems, doors, windows and finishes.
+                - link "Browse Materials" [ref=f1e407] [cursor=pointer]:
+                  - /url: /products?category=all-materials
+          - listitem "2 of 3" [ref=f1e408]:
+            - generic [ref=f1e409]:
+              - img "Construction Solutions" [ref=f1e410]
+              - generic [ref=f1e414]:
+                - heading "Construction Solutions" [level=3] [ref=f1e415]
+                - paragraph [ref=f1e416]: Full EPC delivery for commercial and multi-unit projects.
+                - link "See Capabilities" [ref=f1e418] [cursor=pointer]:
+                  - /url: /services/construction-solutions
+          - listitem "3 of 3" [ref=f1e419]:
+            - generic [ref=f1e420]:
+              - img "CSA Compliance" [ref=f1e421]
+              - generic [ref=f1e425]:
+                - heading "CSA Compliance" [level=3] [ref=f1e426]
+                - paragraph [ref=f1e427]: A277 and Z240 guidance, plus the documentation your permit office needs.
+                - link "Read the Guide" [ref=f1e429] [cursor=pointer]:
+                  - /url: /services/csa-certification
+        - button "Previous slide" [ref=f1e430]
+        - button "Next slide" [ref=f1e433]
+        - generic [ref=f1e436]:
+          - button "Go to slide 1 of 3" [ref=f1e437]
+          - button "Go to slide 2 of 3" [ref=f1e439]
+          - button "Go to slide 3 of 3" [ref=f1e441]
+    - region [ref=f1e443]:
+      - generic [ref=f1e445]:
+        - generic [ref=f1e446]:
+          - heading "From concept to completed building." [level=2] [ref=f1e447]
+          - generic [ref=f1e448]:
+            - tablist "Choose your role in the building process" [ref=f1e449]:
+              - tab "Customers" [ref=f1e450]
+              - tab "Architects & Designers" [ref=f1e451]
+              - tab "Builders & Installers" [active] [selected] [ref=f1e452]
+            - tabpanel "Builders & Installers" [ref=f1e453]:
+              - paragraph [ref=f1e454]: Bring your local expertise. Let Apex bring the opportunities and supply network.
+              - paragraph [ref=f1e455]: Join the Apex ecosystem to connect with customers, access modular building supply, and participate in projects in your market.
+              - list [ref=f1e456]:
+                - listitem [ref=f1e457]:
+                  - paragraph [ref=f1e458]: 01 — Get Found by Customers
+                  - heading "Put your business in front of customers looking to build." [level=3] [ref=f1e459]
+                  - paragraph [ref=f1e460]: Join the Apex marketplace and create your professional profile so customers can discover qualified builders and installers in their city or province.
+                  - generic [ref=f1e461]:
+                    - paragraph [ref=f1e462]: "Receive opportunities for:"
+                    - list [ref=f1e463]:
+                      - listitem [ref=f1e464]:
+                        - generic [ref=f1e466]: Site preparation
+                      - listitem [ref=f1e467]:
+                        - generic [ref=f1e469]: Foundations
+                      - listitem [ref=f1e470]:
+                        - generic [ref=f1e472]: Assembly and installation
+                      - listitem [ref=f1e473]:
+                        - generic [ref=f1e475]: Utility connections
+                      - listitem [ref=f1e476]:
+                        - generic [ref=f1e478]: Finishing and local construction
+                  - link "Contact us" [ref=f1e479] [cursor=pointer]:
+                    - /url: /contact
+                - listitem [ref=f1e482]:
+                  - paragraph [ref=f1e483]: 02 — Build with Apex
+                  - heading "Your project. Our manufacturing and sourcing network." [level=3] [ref=f1e484]
+                  - paragraph [ref=f1e485]: If you are developing a multi-unit project or larger development, Apex can become your production and sourcing partner.
+                  - generic [ref=f1e486]:
+                    - paragraph [ref=f1e487]: "We can help you:"
+                    - list [ref=f1e488]:
+                      - listitem [ref=f1e489]:
+                        - generic [ref=f1e491]: Source modular buildings and building components
+                      - listitem [ref=f1e492]:
+                        - generic [ref=f1e494]: Source materials directly from manufacturers
+                      - listitem [ref=f1e495]:
+                        - generic [ref=f1e497]: Coordinate production
+                      - listitem [ref=f1e498]:
+                        - generic [ref=f1e500]: Conduct factory inspections
+                      - listitem [ref=f1e501]:
+                        - generic [ref=f1e503]: Coordinate quality control
+                      - listitem [ref=f1e504]:
+                        - generic [ref=f1e506]: Arrange logistics and delivery
+                  - link "Contact us" [ref=f1e507] [cursor=pointer]:
+                    - /url: /contact
+                - listitem [ref=f1e510]:
+                  - paragraph [ref=f1e511]: 03 — Deliver More Projects
+                  - heading "Expand what your team can offer." [level=3] [ref=f1e512]
+                  - paragraph [ref=f1e513]: Work with Apex to combine your local construction capabilities with our modular manufacturing network. Instead of building every component locally, you can access manufactured solutions and focus your team on site work, assembly, finishing, and project delivery.
+                  - paragraph [ref=f1e514]:
+                    - text: For suitable projects, Apex can help coordinate the connection between
+                    - strong [ref=f1e515]: design, manufacturing, logistics, and local installation.
+                  - link "Contact us" [ref=f1e516] [cursor=pointer]:
+                    - /url: /contact
+              - generic [ref=f1e519]:
+                - paragraph [ref=f1e520]: Local expertise. Global supply.
+                - paragraph [ref=f1e521]: Apex connects local builders and installers with a global modular construction network.
+        - generic [ref=f1e522]:
+          - img "A project team reviewing drawings together" [ref=f1e524]
+          - generic [ref=f1e525]:
+            - paragraph [ref=f1e526]: What we are looking for
+            - paragraph [ref=f1e527]: Designers, suppliers and trades who can shorten the path from a drawing to a finished building.
+          - generic [ref=f1e528]:
+            - generic [ref=f1e529]:
+              - term [ref=f1e530]: Priority
+              - definition [ref=f1e531]: Delivery speed
+            - generic [ref=f1e532]:
+              - term [ref=f1e533]: Reach
+              - definition [ref=f1e534]: Canada-wide
+  - contentinfo [ref=f1e66]:
+    - generic [ref=f1e69]:
+      - generic [ref=f1e70]:
+        - link "Apex Modular Construction Apex Modular Construction (16481043 Canada Inc.)" [ref=f1e71] [cursor=pointer]:
+          - /url: /
+          - img "Apex Modular Construction" [ref=f1e73]
+          - generic [ref=f1e74]: Apex Modular Construction (16481043 Canada Inc.)
+        - paragraph [ref=f1e75]: Your trusted partner for quality prefabricated structures and construction solutions — direct from factory to your Canadian site.
+        - generic [ref=f1e76]:
+          - generic [ref=f1e77]: 1050 King St W 1st Floor, Toronto, ON M6K 0C7
+          - generic [ref=f1e85]:
+            - link "+1 289 816 8314" [ref=f1e86] [cursor=pointer]:
+              - /url: tel:+12898168314
+            - generic [ref=f1e87]: "|"
+            - link "WhatsApp" [ref=f1e88] [cursor=pointer]:
+              - /url: https://wa.me/12898168314
+          - link "hello@apexmodularconstruction.com" [ref=f1e93] [cursor=pointer]:
+            - /url: mailto:hello@apexmodularconstruction.com
+        - generic [ref=f1e94]:
+          - link "Linkedin" [ref=f1e95] [cursor=pointer]:
+            - /url: https://www.linkedin.com/company/apexmodularconstruction/
+          - link "Facebook" [ref=f1e98] [cursor=pointer]:
+            - /url: https://www.facebook.com/
+      - generic [ref=f1e101]:
+        - generic [ref=f1e102]:
+          - paragraph [ref=f1e104]: Quick Links
+          - list [ref=f1e106]:
+            - listitem [ref=f1e107]:
+              - link "About Us" [ref=f1e108] [cursor=pointer]:
+                - /url: /about
+            - listitem [ref=f1e109]:
+              - link "Buildings" [ref=f1e110] [cursor=pointer]:
+                - /url: /products
+            - listitem [ref=f1e111]:
+              - link "Materials" [ref=f1e112] [cursor=pointer]:
+                - /url: /products?category=all-materials
+            - listitem [ref=f1e113]:
+              - link "Construction Solutions" [ref=f1e114] [cursor=pointer]:
+                - /url: /services/construction-solutions
+            - listitem [ref=f1e115]:
+              - link "CSA Certification" [ref=f1e116] [cursor=pointer]:
+                - /url: /services/csa-certification
+            - listitem [ref=f1e117]:
+              - link "Property Feasibility" [ref=f1e118] [cursor=pointer]:
+                - /url: /property-feasibility
+            - listitem [ref=f1e119]:
+              - link "Blog" [ref=f1e120] [cursor=pointer]:
+                - /url: /blog
+            - listitem [ref=f1e121]:
+              - link "Contact Us" [ref=f1e122] [cursor=pointer]:
+                - /url: /contact
+        - generic [ref=f1e123]:
+          - paragraph [ref=f1e125]: Partners
+          - list [ref=f1e127]:
+            - listitem [ref=f1e128]:
+              - button "Become an Architect" [ref=f1e129] [cursor=pointer]
+            - listitem [ref=f1e130]:
+              - button "Become an Affiliate" [ref=f1e131] [cursor=pointer]
+    - generic [ref=f1e133]:
+      - generic [ref=f1e134]:
+        - paragraph [ref=f1e135]: © 2026 Apex Modular Construction (16481043 Canada Inc.). All rights reserved.
+        - generic [ref=f1e136]: "|"
+        - link "Privacy Policy" [ref=f1e137] [cursor=pointer]:
+          - /url: /privacy
+      - paragraph [ref=f1e138]: Prices in CAD. HST/GST calculated at checkout.
+  - button "Open Apex AI assistant" [ref=f1e140]
+  - button "Open Next.js Dev Tools" [ref=f1e149] [cursor=pointer]
+  - alert [ref=f1e153]
