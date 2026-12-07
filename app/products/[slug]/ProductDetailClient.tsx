@@ -41,6 +41,7 @@ import {
   type StudioConfig,
 } from '@/lib/product/model3d'
 import { extractYouTubeId } from '@/lib/youtube'
+import { DEFAULT_HOUSE_SIZE, getSizeSpecifications, parseSizeOptions, SIZE_OPTIONS_KEY, sizeVariantCode, type HouseSize } from '@/lib/product/size-options'
 import type {
   CustomizationGroupWithRelations,
   CustomizationOption,
@@ -79,6 +80,18 @@ function splitLines(value?: string): string[] {
     .filter(Boolean)
 }
 
+function formatImperialDimension(value: string): string | null {
+  const match = value.trim().match(/^(\d+(?:\.\d+)?|\.\d+)\s*mm$/i)
+  if (!match) return null
+
+  const tenthsOfInches = Math.round((Number(match[1]) / 25.4) * 10)
+  if (!Number.isSafeInteger(tenthsOfInches)) return null
+
+  const feet = Math.floor(tenthsOfInches / 120)
+  const inches = (tenthsOfInches % 120) / 10
+  return `${feet} ft ${inches} in`
+}
+
 const OVERVIEW_PRIMARY_KEYS = new Set(['Building Type', 'Area', 'Beds', 'Baths'])
 
 /** Key facts for the Overview tab, built from whatever the seller filled in. */
@@ -97,6 +110,7 @@ function buildOverviewRows(
   Object.entries(specs).forEach(([key, value]) => {
     if (!value || key.startsWith('_') || key.startsWith('ar_') || key.startsWith('sketchfab')) return
     if (OVERVIEW_PRIMARY_KEYS.has(key)) return
+    if (['length', 'width', 'height'].includes(key.toLowerCase())) return
     rows.push([key, value])
   })
   return rows.slice(0, 8)
@@ -122,13 +136,32 @@ function formatMoney(value: number): string {
 
 export function ProductDetailClient({ product }: { product: ProductWithRelations }) {
   const router = useRouter()
+  const sizeOptions = useMemo(
+    () => parseSizeOptions(product.specifications?.[SIZE_OPTIONS_KEY]),
+    [product.specifications]
+  )
+  const [selectedSize, setSelectedSize] = useState<HouseSize | null>(sizeOptions.length ? DEFAULT_HOUSE_SIZE : null)
+  const selectedSizeOption = sizeOptions.find((option) => option.size === selectedSize)
+  const availableSizes: HouseSize[] = sizeOptions.length
+    ? [DEFAULT_HOUSE_SIZE, ...sizeOptions.map((option) => option.size).filter((size) => size !== DEFAULT_HOUSE_SIZE)]
+    : []
 
   /* ── Imagery ──────────────────────────────────────────────────────── */
-  const masterImage = product.images.find((img) => img.isMaster) ?? product.images[0] ?? null
+  const sizeImages = useMemo(() => selectedSizeOption?.images.map((url, index) => ({
+    id: `${selectedSizeOption.size}-${index}`,
+    productId: product.id,
+    url,
+    altText: `${product.name} ${selectedSizeOption.size} photo ${index + 1}`,
+    position: index,
+    variantCode: null,
+    variantPrice: null,
+    isMaster: index === 0,
+  })) ?? product.images, [selectedSizeOption, product.id, product.images, product.name])
+  const masterImage = sizeImages.find((img) => img.isMaster) ?? sizeImages[0] ?? null
   const allImages = useMemo(() => {
-    if (!masterImage) return product.images
-    return [masterImage, ...product.images.filter((img) => img.id !== masterImage.id)]
-  }, [masterImage, product.images])
+    if (!masterImage) return sizeImages
+    return [masterImage, ...sizeImages.filter((img) => img.id !== masterImage.id)]
+  }, [masterImage, sizeImages])
 
   /* ── State ────────────────────────────────────────────────────────── */
   const [activeId, setActiveId] = useState<string | null>(masterImage?.id ?? null)
@@ -165,9 +198,10 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
   )
 
   const activeImage = allImages.find((img) => img.id === activeId) ?? masterImage
-  const activePrice = activeImage?.variantPrice ?? product.price
-  const activeCode = activeImage?.variantCode ?? null
+  const activePrice = selectedSize ? (selectedSizeOption?.price ?? product.price) : activeImage?.variantPrice ?? product.price
+  const activeCode = selectedSize ? sizeVariantCode(selectedSize) : activeImage?.variantCode ?? null
   const hasVariants = allImages.length > 1
+  const hasLegacyVariants = !selectedSize && hasVariants
   const inStock = product.stockQuantity > 0
   const hasDiscount = Boolean(product.compareAtPrice && product.compareAtPrice > product.price)
 
@@ -184,7 +218,7 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
   )
 
   const isCustomTab = tab === 'custom'
-  const displayPrice = isCustomTab ? product.price + optionsTotal : activePrice
+  const displayPrice = isCustomTab ? (selectedSizeOption?.price ?? product.price) + optionsTotal : activePrice
 
   const hasAr = Boolean(
     product.specifications?.ar_glb_url || product.specifications?.ar_usdz_url
@@ -250,7 +284,7 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
 
     return {
       productId: product.id,
-      variantCode: isCustomTab ? 'Custom Build' : activeCode,
+      variantCode: selectedSize ? activeCode : (isCustomTab ? 'Custom Build' : activeCode),
       variantImageUrl: isCustomTab
         ? (Object.values(customSelections).flat()[0]?.image_url ?? activeImage?.url ?? null)
         : (activeImage?.url ?? null),
@@ -267,6 +301,7 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
     activeCode,
     activeImage,
     displayPrice,
+    selectedSize,
   ])
 
   async function handleAddToCart() {
@@ -316,7 +351,35 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
     ? 'Request for a quote'
     : `$${formatMoney(displayPrice)} CAD`
 
-  const specs = (product.specifications ?? {}) as Record<string, string>
+  const displayName = selectedSizeOption?.title || product.name
+  const titleParts = displayName.length >= 60
+    ? displayName.match(/^(.+?)\s+(\([^()]*,[^()]*\))$/)
+    : null
+  const specs = getSizeSpecifications(
+    (product.specifications ?? {}) as Record<string, string>,
+    sizeOptions,
+    selectedSize
+  )
+  const displaySpecs = selectedSizeOption
+    ? {
+        ...Object.fromEntries(Object.entries(specs).filter(([key]) =>
+          !['length', 'width', 'height'].includes(key.toLowerCase())
+        )),
+        length: `${selectedSizeOption.length}mm`,
+        width: `${selectedSizeOption.width}mm`,
+        height: `${selectedSizeOption.height}mm`,
+      }
+    : specs
+  const dimensionRows = (['length', 'width', 'height'] as const).flatMap((dimension) => {
+    if (selectedSizeOption) {
+      const value = `${selectedSizeOption[dimension]}mm`
+      return [{ label: dimension, value, imperial: formatImperialDimension(value) }]
+    }
+    const entry = Object.entries(specs).find(
+      ([key, value]) => key.toLowerCase() === dimension && value?.trim()
+    )
+    return entry ? [{ label: dimension, value: entry[1], imperial: formatImperialDimension(entry[1]) }] : []
+  })
   const subtitle = specs._subtitle?.trim() || ''
   const highlights = splitLines(specs._highlights).slice(0, 4)
   const whyChoose = splitLines(specs._why_choose)
@@ -330,9 +393,16 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
       Object.keys(specs).some((k) => !k.startsWith('_') && !k.startsWith('ar_'))
   )
 
+  const CARD_TAB_EMOJI: Record<CardTab, string> = {
+    overview: '📋',
+    plans: '📐',
+    specs: '⚙️',
+    gallery: '🖼️',
+  }
+
   const cardTabs: { id: CardTab; label: string }[] = [
     { id: 'overview', label: 'Overview' },
-    ...(hasVariants ? [{ id: 'plans' as CardTab, label: 'Floor Plans' }] : []),
+    ...(hasLegacyVariants ? [{ id: 'plans' as CardTab, label: 'Floor Plans' }] : []),
     ...(hasSpecsContent ? [{ id: 'specs' as CardTab, label: 'Specifications' }] : []),
     ...(hasVariants ? [{ id: 'gallery' as CardTab, label: 'Gallery' }] : []),
   ]
@@ -362,7 +432,7 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
             </span>
             {isCustomTab && selectedOptionCount > 0 && (
               <span className="text-[11px] font-semibold text-gray-500">
-                Base ${formatMoney(product.price)}
+                Base ${formatMoney(selectedSizeOption?.price ?? product.price)}
                 {optionsTotal > 0 && (
                   <> + ${formatMoney(optionsTotal)} in {selectedOptionCount} options</>
                 )}
@@ -541,8 +611,16 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
                   )}
                 </div>
 
-                <h1 className="text-2xl font-black leading-tight tracking-tight text-gray-900 sm:text-[28px]">
-                  {product.name}
+                <h1 className="text-[24px] font-extrabold leading-snug tracking-tight text-gray-900 sm:text-[30px]">
+                  {titleParts ? (
+                    <>
+                      {titleParts[1]}{' '}
+                      <span className="mt-2 inline-block rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1.5 text-sm font-bold leading-relaxed tracking-normal text-white sm:text-base">
+                        <span aria-hidden="true">🛏️ </span>
+                        {titleParts[2]}
+                      </span>
+                    </>
+                  ) : displayName}
                 </h1>
                 {subtitle && <p className="mt-1 text-sm text-gray-500">{subtitle}</p>}
 
@@ -560,6 +638,34 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
                   </ul>
                 )}
 
+                {sizeOptions.length > 0 && (
+                  <fieldset className="mt-5">
+                    <legend className="mb-2 text-sm font-extrabold uppercase tracking-wide text-gray-900">
+                      <span aria-hidden="true">🏠 </span>Choose a size
+                    </legend>
+                    <div className="flex flex-wrap gap-2">
+                      {availableSizes.map((size) => (
+                        <button
+                          key={size}
+                          type="button"
+                          aria-pressed={selectedSize === size}
+                          onClick={() => {
+                            setSelectedSize(size)
+                            setActiveId(null)
+                          }}
+                          className={`rounded-lg border-2 px-5 py-2 text-base font-extrabold transition-colors ${
+                            selectedSize === size
+                              ? 'border-amber-500 bg-amber-400 text-gray-900 shadow'
+                              : 'border-gray-200 text-gray-700 hover:border-amber-400'
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
+
                 {product.requireOrderRequest ? (
                   <div className="mt-4 flex items-center gap-3                   rounded-xl bg-[#EA580C] px-4 py-3 shadow-sm">
                                       <Calculator className="h-5 w-5 shrink-0 text-white" />
@@ -573,19 +679,41 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-4 flex flex-wrap items-end gap-x-3 gap-y-1">
-                    <span className="text-3xl font-black tracking-tight text-gray-900">
+                  <div className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="text-[28px] font-bold leading-none tracking-tight text-gray-900 tabular-nums sm:text-3xl">
                       ${formatMoney(displayPrice)}
                     </span>
-                    <span className="pb-1 text-xs font-bold text-gray-400">CAD</span>
-                    <span className="mb-1 rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-800">
+                    <span className="text-sm font-medium text-gray-500">CAD</span>
+                    <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
                       {priceTypeLabel}
                     </span>
-                    {hasDiscount && !isCustomTab && activeImage?.variantPrice == null && (
-                      <span className="mb-1 text-sm text-gray-400 line-through">
+                    {hasDiscount && !selectedSizeOption && !isCustomTab && activeImage?.variantPrice == null && (
+                      <span className="text-sm text-gray-400 line-through">
                         ${formatMoney(product.compareAtPrice!)}
                       </span>
                     )}
+                  </div>
+                )}
+                {dimensionRows.length > 0 && (
+                  <div className="mt-4 overflow-hidden rounded-xl border-2 border-indigo-700">
+                    <h2 className="bg-indigo-700 px-4 py-2 text-sm font-extrabold uppercase tracking-wide text-white">
+                      <span aria-hidden="true">📏 </span>Dimensions
+                    </h2>
+                    <dl className="flex flex-wrap gap-x-6 gap-y-2 bg-indigo-50 px-4 py-3 text-[15px]">
+                      {dimensionRows.map(({ label, value, imperial }) => (
+                        <div key={label} className="flex items-baseline gap-1.5">
+                          <dt className="font-semibold capitalize text-indigo-900">{label}:</dt>
+                          <dd className="font-extrabold text-gray-900">
+                            {value}
+                            {imperial && (
+                              <span className="block text-xs font-normal text-gray-500">
+                                &asymp; {imperial}
+                              </span>
+                            )}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
                 )}
               </div>
@@ -638,7 +766,7 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
                 </div>
               ) : (
                 <div className="border-t border-gray-100">
-                  <div role="tablist" className="flex gap-1 overflow-x-auto px-5 sm:px-6">
+                  <div role="tablist" className="flex gap-1.5 overflow-x-auto bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 px-4 py-2.5 sm:px-5">
                     {cardTabs.map((t) => (
                       <button
                         key={t.id}
@@ -646,12 +774,13 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
                         role="tab"
                         aria-selected={cardTab === t.id}
                         onClick={() => setCardTab(t.id)}
-                        className={`shrink-0 border-b-[3px] px-3 py-3 text-sm font-bold transition-colors ${
+                        className={`shrink-0 rounded-lg px-4 py-2 text-sm font-extrabold uppercase tracking-wide transition-colors ${
                           cardTab === t.id
-                            ? 'border-[#F59E0B] text-gray-900'
-                            : 'border-transparent text-gray-500 hover:text-gray-900'
+                            ? 'bg-[#F59E0B] text-gray-900 shadow'
+                            : 'text-white/90 hover:bg-white/20 hover:text-white'
                         }`}
                       >
+                        <span aria-hidden="true">{CARD_TAB_EMOJI[t.id]} </span>
                         {t.label}
                       </button>
                     ))}
@@ -660,19 +789,19 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
                     {cardTab === 'overview' && (
                       <div className="grid gap-4 sm:grid-cols-[1.1fr_1fr]">
                         {overviewRows.length > 0 ? (
-                          <dl className="divide-y divide-gray-100 text-sm">
+                          <dl className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 text-[15px]">
                             {overviewRows.map(([label, value]) => (
-                              <div key={label} className="flex items-center justify-between gap-3 py-2">
-                                <dt className="text-gray-500">{label}</dt>
-                                <dd className="text-right font-semibold text-gray-900">{value}</dd>
+                              <div key={label} className="flex items-center justify-between gap-3 px-3 py-2.5 odd:bg-slate-50">
+                                <dt className="font-semibold text-slate-600">{label}</dt>
+                                <dd className="text-right font-extrabold text-gray-900">{value}</dd>
                               </div>
                             ))}
                           </dl>
-                        ) : (
+                        ) : dimensionRows.length === 0 ? (
                           <p className="text-sm text-gray-500">
                             The seller has not added key details yet.
                           </p>
-                        )}
+                        ) : null}
                         {whyChoose.length > 0 && (
                           <div className="rounded-xl bg-amber-50 p-4">
                             <p className="mb-2 text-xs font-black uppercase tracking-wide text-gray-900">
@@ -691,7 +820,7 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
                       </div>
                     )}
 
-                    {cardTab === 'plans' && hasVariants && (
+                    {cardTab === 'plans' && hasLegacyVariants && (
                       <VariantPicker
                         images={allImages}
                         activeId={activeId}
@@ -704,7 +833,7 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
                       <ProductInclusionsPanel
                         whatIsIncluded={product.whatIsIncluded}
                         certificatesStandards={product.certificatesStandards}
-                        specifications={product.specifications}
+                        specifications={displaySpecs}
                       />
                     )}
 
@@ -855,7 +984,7 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
           sellerId={product.sellerId}
           productName={product.name}
           productPrice={displayPrice}
-          variantCode={isCustomTab ? 'Custom Build' : activeCode}
+          variantCode={selectedSize ? activeCode : (isCustomTab ? 'Custom Build' : activeCode)}
           customizations={isCustomTab ? buildCartItem().customizations : undefined}
           onClose={() => setRequestModalOpen(false)}
           onSuccess={(rn) => {

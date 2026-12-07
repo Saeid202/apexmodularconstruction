@@ -58,7 +58,15 @@ export default async function SellerProductsPage() {
       ) : (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[800px] table-fixed text-sm">
+              <colgroup>
+                <col />
+                <col className="w-28" />
+                <col className="w-24" />
+                <col className="w-16" />
+                <col className="w-24" />
+                <col className="w-60" />
+              </colgroup>
               <thead>
                 <tr style={{ backgroundColor: "#F5F4F7" }}>
                   {["Product", "Category", "Price", "Stock", "Status", "Actions"].map((h) => (

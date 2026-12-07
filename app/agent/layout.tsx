@@ -1,5 +1,7 @@
 import AgentSidebar from "@/components/layout/AgentSidebar";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 export default function AgentLayout({ children }: { children: React.ReactNode }) {
   return <AgentSidebar>{children}</AgentSidebar>;
 }

@@ -22,44 +22,57 @@ interface Props {
    * the product opens; collapsing is there for tidying up, not discovery.
    */
   defaultOpen?: boolean
+  /** Solid colour for the title bar. Without it the bar stays light grey. */
+  accent?: string
   children: React.ReactNode
 }
 
-export function RailSection({ title, meta, icon, defaultOpen = true, children }: Props) {
+export function RailSection({ title, meta, icon, defaultOpen = true, accent, children }: Props) {
   const [open, setOpen] = useState(defaultOpen)
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+    <div
+      className="overflow-hidden rounded-2xl border bg-white shadow-sm"
+      style={{ borderColor: accent ?? '#E5E7EB' }}
+    >
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className={`flex w-full items-center gap-3 bg-gray-50 px-4 py-4 text-left transition-colors hover:bg-gray-100 ${
-          // Only divide from content that is actually showing, otherwise this
-          // doubles up with the card's own bottom border.
-          open ? 'border-b border-gray-200' : ''
+        className={`flex w-full items-center gap-3 px-4 py-4 text-left transition-[filter] hover:brightness-110 ${
+          accent ? '' : 'bg-gray-50 hover:bg-gray-100'
         }`}
+        style={accent ? { backgroundColor: accent } : undefined}
       >
         {icon && (
-          <span className="shrink-0" style={{ color: PURPLE }}>
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+            style={accent ? { backgroundColor: 'rgba(255,255,255,0.2)', color: '#fff' } : { color: PURPLE }}
+          >
             {icon}
           </span>
         )}
-        <span className="flex-1 text-base font-black uppercase tracking-wide text-gray-800">
+        <span
+          className={`flex-1 text-base font-extrabold uppercase tracking-wider ${
+            accent ? 'text-white' : 'text-gray-800'
+          }`}
+        >
           {title}
         </span>
         {meta && (
           <span
-            className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold"
-            style={{ backgroundColor: `${GOLD}1F`, color: '#8A6D12' }}
+            className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+            style={accent
+              ? { backgroundColor: '#fff', color: accent }
+              : { backgroundColor: `${GOLD}1F`, color: '#8A6D12' }}
           >
             {meta}
           </span>
         )}
         <ChevronDown
-          className={`h-5 w-5 shrink-0 text-gray-500 transition-transform duration-200 ${
-            open ? 'rotate-180' : ''
-          }`}
+          className={`h-5 w-5 shrink-0 transition-transform duration-200 ${
+            accent ? 'text-white' : 'text-gray-500'
+          } ${open ? 'rotate-180' : ''}`}
         />
       </button>
 

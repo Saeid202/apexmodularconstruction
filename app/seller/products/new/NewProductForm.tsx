@@ -25,6 +25,9 @@ import {
 } from 'lucide-react'
 import { LuxuryButton } from '@/components/seller/LuxuryButton'
 import { SpecificationsEditor } from '@/components/seller/SpecificationsEditor'
+import { ProductDimensionsFields } from '@/components/seller/ProductDimensionsFields'
+import { HouseSizeOptionsEditor, uploadSizeOptions, type HouseSizeDraft } from '@/components/seller/HouseSizeOptionsEditor'
+import { SIZE_OPTIONS_KEY } from '@/lib/product/size-options'
 import {
   DraggableVariantGrid,
   newSlot,
@@ -106,6 +109,7 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
   const [error, setError] = useState<string | null>(null)
   const [variants, setVariants] = useState<VariantSlot[]>([newSlot(true)])
   const [specs, setSpecs] = useState<{ key: string; value: string }[]>([])
+  const [sizeOptions, setSizeOptions] = useState<HouseSizeDraft[]>([])
   const [requireOrderRequest, setRequireOrderRequest] = useState(false)
   const [showStock, setShowStock] = useState(true)
   const [descriptionHtml, setDescriptionHtml] = useState('')
@@ -237,6 +241,7 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
 
     // Capture form element immediately — before any await (React nullifies the event after)
     const formEl = e.currentTarget
+    const formData = new FormData(formEl)
 
     try {
       const supabase = createBrowserClient()
@@ -244,6 +249,9 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
         data: { user },
       } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
+      if (sizeOptions.length > 0 && formData.get('priceType') !== 'unit') {
+        throw new Error('House size options require the price type to be per unit.')
+      }
 
       // 1. Upload images directly browser → Supabase (no Next.js in the middle)
       const slotsWithImages = variants.filter((v) => v.file || v.existingUrl)
@@ -265,8 +273,6 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
 
       // 2. Call server action with URLs only (no file bytes)
       setStatus('Saving product…')
-      const formData = new FormData(formEl)
-
       // Upload specification file if chosen
       let finalSpecFileUrl: string | null = null
       let finalSpecFileName: string | null = null
@@ -342,6 +348,10 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
       if (showcaseHighlights.trim()) specObj['_highlights'] = showcaseHighlights.trim()
       if (showcaseWhyChoose.trim()) specObj['_why_choose'] = showcaseWhyChoose.trim()
       if (hardware) specObj['Hardware'] = hardware
+      if (sizeOptions.length > 0) {
+        setStatus('Uploading size option photos and specification sheets…')
+        specObj[SIZE_OPTIONS_KEY] = JSON.stringify(await uploadSizeOptions(sizeOptions, user.id))
+      }
       
       if (specText) {
         specObj['_specification_text'] = specText
@@ -360,7 +370,7 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
       }
 
       formData.set('specifications', JSON.stringify(specObj))
-      formData.set('variantsJson', JSON.stringify(uploadedVariants))
+      formData.set('variantsJson', JSON.stringify(uploadedVariants.filter((variant) => variant.url)))
       const selectedCategory = categories.find((c) => c.id === selectedCategoryId)
       const isPrefab = selectedCategory?.slug === 'pre-fabricated'
 
@@ -519,6 +529,8 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
             placeholder="Describe your product — materials, dimensions, key features, use cases…"
           />
         </Field>
+        <ProductDimensionsFields specs={specs} onChange={setSpecs} />
+        <HouseSizeOptionsEditor options={sizeOptions} onChange={setSizeOptions} />
       </div>
 
       {/* Card 4: Pricing & Inventory */}
@@ -1166,92 +1178,94 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
       </div>
 
       {/* Card 9: Specifications */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-6">
-        <Section title="9. Specifications" />
-        <div className="bg-gray-50/50 p-4 rounded-2xl border border-dashed border-gray-200">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-sm font-bold text-gray-800">Smart AI Spec Entry</p>
-              <p className="text-xs text-gray-400">
-                Save time! Let the AI read your product image to find sizes and materials.
-              </p>
+      {sizeOptions.length === 0 && (
+        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-6">
+          <Section title="9. Specifications" />
+          <div className="bg-gray-50/50 p-4 rounded-2xl border border-dashed border-gray-200">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-gray-800">Smart AI Spec Entry</p>
+                <p className="text-xs text-gray-400">
+                  Save time! Let the AI read your product image to find sizes and materials.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleAiScan}
+                disabled={isScanning}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest text-white shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed group shrink-0"
+                style={{
+                  background: `linear-gradient(135deg, ${PURPLE}, #6B46C1)`,
+                }}
+              >
+                {isScanning ? (
+                  <RefreshCcw className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Wand2 className="h-4 w-4 group-hover:rotate-12 transition-transform" />
+                )}
+                <span>{isScanning ? 'Reading Image...' : 'Scan Image with AI'}</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleAiScan}
-              disabled={isScanning}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest text-white shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed group shrink-0"
-              style={{
-                background: `linear-gradient(135deg, ${PURPLE}, #6B46C1)`,
-              }}
-            >
-              {isScanning ? (
-                <RefreshCcw className="h-4 w-4 animate-spin" />
-              ) : (
-                <Wand2 className="h-4 w-4 group-hover:rotate-12 transition-transform" />
-              )}
-              <span>{isScanning ? 'Reading Image...' : 'Scan Image with AI'}</span>
-            </button>
           </div>
-        </div>
-        
-        <Field label="9.1 Technical Specifications" hint="Add structured key-value specifications (e.g., Width: 3m, Height: 2.8m).">
-          <SpecificationsEditor specs={specs} onChange={setSpecs} />
-        </Field>
-        
-        <Field label="9.2 Specifications Detail" hint="Write a freeform description of specifications (materials, finishes, layout, etc.).">
-          <RichTextEditor
-            value={specText}
-            onChange={setSpecText}
-            placeholder="Write specification description..."
-          />
-        </Field>
 
-        <Field label="9.3 Specification Sheet (PDF/Doc)" hint="Upload a specification document for the buyer to download.">
-          <div className="flex items-center gap-3 p-4 rounded-xl border border-dashed" style={{ borderColor: `${GOLD}66`, backgroundColor: '#FDFBF7' }}>
-            <div className="flex-1">
-              {specFile.name ? (
-                <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-                  <File className="h-4 w-4 text-gray-800" />
-                  <span>{specFile.name}</span>
-                </div>
-              ) : (
-                <p className="text-xs text-gray-400">No specification sheet uploaded.</p>
-              )}
+          <Field label="9.1 Technical Specifications" hint="Add structured key-value specifications (e.g., Width: 3m, Height: 2.8m).">
+            <SpecificationsEditor specs={specs} onChange={setSpecs} />
+          </Field>
+
+          <Field label="9.2 Specifications Detail" hint="Write a freeform description of specifications (materials, finishes, layout, etc.).">
+            <RichTextEditor
+              value={specText}
+              onChange={setSpecText}
+              placeholder="Write specification description..."
+            />
+          </Field>
+
+          <Field label="9.3 Specification Sheet (PDF/Doc)" hint="Upload a specification document for the buyer to download.">
+            <div className="flex items-center gap-3 p-4 rounded-xl border border-dashed" style={{ borderColor: `${GOLD}66`, backgroundColor: '#FDFBF7' }}>
+              <div className="flex-1">
+                {specFile.name ? (
+                  <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
+                    <File className="h-4 w-4 text-gray-800" />
+                    <span>{specFile.name}</span>
+                  </div>
+                ) : (
+                  <p className="text-xs text-gray-400">No specification sheet uploaded.</p>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold text-gray-800 hover:bg-amber-50 cursor-pointer transition-colors" style={{ borderColor: `${PURPLE}44` }}>
+                  <Upload className="h-3.5 w-3.5" />
+                  Upload File
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx,.xls,.xlsx"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) {
+                        setSpecFile({
+                          url: null,
+                          name: file.name,
+                          file: file,
+                        })
+                      }
+                    }}
+                    className="hidden"
+                  />
+                </label>
+                {specFile.name && (
+                  <button
+                    type="button"
+                    onClick={() => setSpecFile({ url: null, name: null, file: null })}
+                    className="flex items-center justify-center p-1.5 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition-colors"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
             </div>
-            <div className="flex gap-2">
-              <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold text-gray-800 hover:bg-amber-50 cursor-pointer transition-colors" style={{ borderColor: `${PURPLE}44` }}>
-                <Upload className="h-3.5 w-3.5" />
-                Upload File
-                <input
-                  type="file"
-                  accept=".pdf,.doc,.docx,.xls,.xlsx"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0]
-                    if (file) {
-                      setSpecFile({
-                        url: null,
-                        name: file.name,
-                        file: file,
-                      })
-                    }
-                  }}
-                  className="hidden"
-                />
-              </label>
-              {specFile.name && (
-                <button
-                  type="button"
-                  onClick={() => setSpecFile({ url: null, name: null, file: null })}
-                  className="flex items-center justify-center p-1.5 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition-colors"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          </div>
-        </Field>
-      </div>
+          </Field>
+        </div>
+      )}
 
       {/* Card 10: Augmented Reality (AR) Assets */}
       <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-6">

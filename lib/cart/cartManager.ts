@@ -40,6 +40,7 @@ import {
 import { NOT_AUTHENTICATED } from '@/lib/cart/errors'
 import { createBrowserClient } from '@/lib/supabase/client'
 import { useCartStore, type CartItem } from '@/lib/stores/cartStore'
+import { getSizePrice, isSizeVariantCode, parseSizeOptions, SIZE_OPTIONS_KEY } from '@/lib/product/size-options'
 
 const CART_OWNER_KEY = 'cargoplus_cart_owner'
 
@@ -124,14 +125,32 @@ async function getSessionUserId(): Promise<string | null> {
  * without COALESCE. The store and every UI branch expect `string | null`, so it
  * is converted back here rather than leaking the storage representation.
  */
-function toCartItem(row: CartItemRow): CartItem | null {
+export function toCartItem(row: CartItemRow): CartItem | null {
   // A row whose product was deleted has nothing to render.
   if (!row.products) return null
 
   // A configured build carries its own total; the base product price is only a fallback.
-  const price = row.house_configurations
+  let price = row.house_configurations
     ? Number(row.house_configurations.total_price)
     : row.products.price
+  let priceError: string | undefined
+  if (!row.configuration_id && (isSizeVariantCode(row.variant_code) || row.products.specifications?.[SIZE_OPTIONS_KEY])) {
+    try {
+      const options = parseSizeOptions(row.products.specifications?.[SIZE_OPTIONS_KEY])
+      const sizePrice = getSizePrice(row.products.price, options, row.variant_code)
+      if (sizePrice === undefined) {
+        priceError = 'This size is no longer available. Remove it and choose an available size.'
+        price = 0
+      } else {
+        price = sizePrice + Object.values(row.customizations ?? {})
+          .reduce((sum, customization) => sum + customization.priceModifier, 0)
+      }
+    } catch (error) {
+      console.error('Failed to load size option for cart item:', error)
+      priceError = 'Unable to load this size. Please remove it and try again.'
+      price = 0
+    }
+  }
 
   // `customizations` is NOT NULL in the database and defaults to '{}', so "no
   // selections" arrives as an empty object. `buildCartItem` represents the same
@@ -153,6 +172,7 @@ function toCartItem(row: CartItemRow): CartItem | null {
     quantity: row.quantity,
     customizations,
     configurationId: row.configuration_id,
+    priceError,
   }
 }
 

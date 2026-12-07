@@ -9,6 +9,8 @@ import {
 } from "@stripe/react-stripe-js";
 import { getStripe } from "@/lib/stripe/client";
 import { createPaymentIntent } from "@/app/actions/payment";
+import type { CartItem } from "@/lib/stores/cartStore";
+import type { CanadianProvince } from "@/lib/tax/calculator";
 
 const PURPLE = "#1F2937";
 const GOLD = "#D4AF37";
@@ -18,6 +20,8 @@ const GOLD = "#D4AF37";
 interface PaymentStepProps {
   totalCents: number;
   totalDisplay: string;
+  items: CartItem[];
+  province: CanadianProvince;
   onBack: () => void;
   onSuccess: (paymentIntentId: string) => void;
 }
@@ -119,6 +123,8 @@ function PaymentForm({ totalDisplay, onBack, onSuccess }: PaymentFormProps) {
 export function PaymentStep({
   totalCents,
   totalDisplay,
+  items,
+  province,
   onBack,
   onSuccess,
 }: PaymentStepProps) {
@@ -127,13 +133,13 @@ export function PaymentStep({
 
   const fetchClientSecret = useCallback(async () => {
     setFetchError(null);
-    const { clientSecret: secret, error } = await createPaymentIntent(totalCents);
+    const { clientSecret: secret, error } = await createPaymentIntent(totalCents, items, province);
     if (error || !secret) {
       setFetchError(error ?? "Failed to initialise payment.");
       return;
     }
     setClientSecret(secret);
-  }, [totalCents]);
+  }, [totalCents, items, province]);
 
   useEffect(() => {
     fetchClientSecret();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, X, Plus } from "lucide-react";
 
 const PURPLE = "#1F2937";
@@ -36,18 +36,30 @@ interface HybridFieldProps {
 function HybridField({ label, presets, value, onChange, placeholder, unit }: HybridFieldProps) {
   const isCustom = value !== "" && !presets.slice(0, -1).includes(value);
   const [showCustom, setShowCustom] = useState(isCustom);
+  const customInputRef = useRef<HTMLInputElement>(null);
+  const shouldFocusCustomInput = useRef(false);
+  const showCustomInput = showCustom || isCustom;
+
+  useEffect(() => {
+    if (showCustom && shouldFocusCustomInput.current) {
+      customInputRef.current?.focus();
+      shouldFocusCustomInput.current = false;
+    }
+  }, [showCustom]);
 
   const handleSelect = (v: string) => {
     if (v === "Custom") {
+      shouldFocusCustomInput.current = true;
       setShowCustom(true);
       onChange("");
     } else {
+      shouldFocusCustomInput.current = false;
       setShowCustom(false);
       onChange(v);
     }
   };
 
-  const dropdownValue = showCustom ? "Custom" : (value || "");
+  const dropdownValue = showCustomInput ? "Custom" : (value || "");
 
   return (
     <div className="space-y-1.5">
@@ -67,15 +79,15 @@ function HybridField({ label, presets, value, onChange, placeholder, unit }: Hyb
         </select>
         <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
       </div>
-      {showCustom && (
+      {showCustomInput && (
         <div className="flex items-center gap-2">
           <input
+            ref={customInputRef}
             type="text"
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
             className={`${inputClass} flex-1`}
-            autoFocus
           />
           {unit && (
             <span className="text-xs font-semibold text-gray-400 whitespace-nowrap">{unit}</span>
@@ -90,9 +102,16 @@ function HybridField({ label, presets, value, onChange, placeholder, unit }: Hyb
 interface Props {
   specs: SpecRow[];
   onChange: (specs: SpecRow[]) => void;
+  showDimensions?: boolean;
+  showThickness?: boolean;
 }
 
-export function SpecificationsEditor({ specs, onChange }: Props) {
+export function SpecificationsEditor({
+  specs,
+  onChange,
+  showDimensions = true,
+  showThickness = true,
+}: Props) {
   // Extract size/thickness from specs array
   const getVal = (key: string) =>
     specs.find((s) => s.key.toLowerCase() === key)?.value ?? "";
@@ -140,35 +159,41 @@ export function SpecificationsEditor({ specs, onChange }: Props) {
       {/* Structured fields */}
       <div className="grid sm:grid-cols-2 gap-5 p-4 rounded-2xl border"
         style={{ borderColor: `${GOLD}44`, backgroundColor: "#FDFBF7" }}>
-        <HybridField
-          label="Width"
-          presets={SIZE_PRESETS}
-          value={getDimension("width")}
-          onChange={(v) => setStructured("width", v)}
-          placeholder="e.g. 1220mm"
-        />
-        <HybridField
-          label="Length"
-          presets={SIZE_PRESETS}
-          value={getDimension("length")}
-          onChange={(v) => setStructured("length", v)}
-          placeholder="e.g. 2400mm"
-        />
-        <HybridField
-          label="Height"
-          presets={SIZE_PRESETS}
-          value={getVal("height")}
-          onChange={(v) => setStructured("height", v)}
-          placeholder="e.g. 120mm"
-        />
-        <HybridField
-          label="Thickness"
-          presets={THICKNESS_PRESETS}
-          value={getVal("thickness")}
-          onChange={(v) => setStructured("thickness", v)}
-          placeholder="e.g. 14mm"
-          unit="mm"
-        />
+        {showDimensions && (
+          <>
+            <HybridField
+              label="Width"
+              presets={SIZE_PRESETS}
+              value={getDimension("width")}
+              onChange={(v) => setStructured("width", v)}
+              placeholder="e.g. 1220mm"
+            />
+            <HybridField
+              label="Length"
+              presets={SIZE_PRESETS}
+              value={getDimension("length")}
+              onChange={(v) => setStructured("length", v)}
+              placeholder="e.g. 2400mm"
+            />
+            <HybridField
+              label="Height"
+              presets={SIZE_PRESETS}
+              value={getVal("height")}
+              onChange={(v) => setStructured("height", v)}
+              placeholder="e.g. 120mm"
+            />
+          </>
+        )}
+        {showThickness && (
+          <HybridField
+            label="Thickness"
+            presets={THICKNESS_PRESETS}
+            value={getVal("thickness")}
+            onChange={(v) => setStructured("thickness", v)}
+            placeholder="e.g. 14mm"
+            unit="mm"
+          />
+        )}
       </div>
 
       {/* Extra free-form specs */}
@@ -211,7 +236,13 @@ export function SpecificationsEditor({ specs, onChange }: Props) {
         <Plus className="h-4 w-4" /> Add Specification
       </button>
       <p className="text-xs text-gray-400">
-        Width, Length, Height, and Thickness are optional. Add more fields like Material, Color, Weight, etc.
+        {showDimensions && showThickness
+          ? 'Width, Length, Height, and Thickness are optional. Add more fields like Material, Color, Weight, etc.'
+          : showDimensions
+            ? 'Width, Length, and Height are optional. Add more fields like Material, Color, Weight, etc.'
+            : showThickness
+              ? 'Thickness is optional. Add more fields like Material, Color, Weight, etc.'
+              : 'Add more fields like Material, Color, Weight, etc.'}
       </p>
     </div>
   );

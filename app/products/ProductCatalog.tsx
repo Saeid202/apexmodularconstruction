@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductFilters } from "@/components/products/ProductFilters";
+import { getStartingPrice, parseSizeOptions, SIZE_OPTIONS_KEY } from "@/lib/product/size-options";
 import type { ProductWithRelations, CategoryData } from "@/types";
 
 interface VirtualCategory {
@@ -130,7 +131,8 @@ export function ProductCatalog({ initialProducts, categories, categoryParam }: P
         }
       }
 
-      if (p.price < priceRange[0] || p.price > priceRange[1]) return false;
+      const price = getStartingPrice(p.price, parseSizeOptions(p.specifications?.[SIZE_OPTIONS_KEY]));
+      if (price < priceRange[0] || price > priceRange[1]) return false;
       return true;
     });
   }, [isPrefabMode, selectedCategory, priceRange, initialProducts, categories]);

@@ -3,6 +3,7 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { customizationsKey } from "@/lib/cart/canonicalJson";
 import type { CartCustomizations } from "@/types/cart";
+import { getSizePrice, parseSizeOptions, SIZE_OPTIONS_KEY, isSizeVariantCode } from "@/lib/product/size-options";
 
 /**
  * `cart_items` stores "no variant" as '' and "no customizations" as '{}' rather
@@ -84,6 +85,7 @@ export interface CartItemRow {
     price: number;
     slug: string;
     stock_quantity: number;
+    specifications: Record<string, unknown> | null;
   } | null;
   house_configurations?: {
     id: string;
@@ -120,12 +122,19 @@ export async function addCartItem(
     // Check stock before inserting
     const { data: product, error: productError } = await supabase
       .from("products")
-      .select("stock_quantity")
+      .select("stock_quantity, price, specifications")
       .eq("id", productId)
       .single();
 
     if (productError || !product) return { error: "Product not found" };
     if (product.stock_quantity <= 0) return { error: "Out of stock" };
+    const specifications = product.specifications as Record<string, unknown> | null;
+    const sizeOptions = parseSizeOptions(specifications?.[SIZE_OPTIONS_KEY]);
+    if (!configurationId && (sizeOptions.length > 0 || isSizeVariantCode(variantCode))) {
+      if (getSizePrice(product.price, sizeOptions, variantCode) === undefined) {
+        return { error: "Please choose an available size before adding this product." };
+      }
+    }
 
     // Check if item already exists for this user/product/variant/configuration
     const { data: existingItems } = await supabase
@@ -276,7 +285,8 @@ export async function getCartItems(): Promise<{
           name,
           price,
           slug,
-          stock_quantity
+          stock_quantity,
+          specifications
         ),
         house_configurations (
           id,

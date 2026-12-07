@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X, Home, Package2, Settings, Users, ShoppingCart, ChevronRight, Store } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -20,6 +20,13 @@ const menuItems = [
 export default function SellerSidebar({ children }: SellerSidebarProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
+  const contentRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.scrollTop = 0;
+    }
+  }, [pathname]);
 
   const activeSection = (() => {
     const segments = pathname.split("/");
@@ -109,7 +116,7 @@ export default function SellerSidebar({ children }: SellerSidebarProps) {
           <div id="seller-topbar-actions" />
         </header>
 
-        <main className="flex-1 overflow-auto">
+        <main ref={contentRef} className="flex-1 overflow-auto">
           {children}
         </main>
       </div>

@@ -12,6 +12,7 @@ import {
   SITE_ORIGIN,
 } from '@/lib/seo/products'
 import type { ProductWithRelations } from '@/types'
+import { parseSizeOptions, SIZE_OPTIONS_KEY } from '@/lib/product/size-options'
 import { ProductDetailWrapper } from './ProductDetailWrapper'
 
 interface Props {
@@ -220,6 +221,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         url: image.url,
         alt: image.altText || product.name,
       }))
+    if (images.length === 0) {
+      images.push(...parseSizeOptions(product.specifications?.[SIZE_OPTIONS_KEY])
+        .flatMap((option) => option.images)
+        .slice(0, 4)
+        .map((url) => ({ url, alt: product.name })))
+    }
 
     return {
       title,

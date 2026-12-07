@@ -11,6 +11,14 @@ Disallow: /agent/
 Disallow: /seller/
 Disallow: /cart/
 Disallow: /auth/
+Disallow: /api/
+Disallow: /architect/
+Disallow: /affiliate/
+Disallow: /contractor/
+Disallow: /partner/
+Disallow: /shipping-agent/
+Disallow: /forbidden
+Disallow: /unauthorized
 
 # Allow specific public paths
 Allow: /products
@@ -21,6 +29,3 @@ Allow: /blog
 
 # Sitemap
 Sitemap: https://apexmodularconstruction.com/sitemap.xml
-
-# Crawl delay (optional)
-Crawl-delay: 1

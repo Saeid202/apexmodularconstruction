@@ -27,6 +27,29 @@ interface ProductInclusionsPanelProps {
   specifications?: Record<string, string> | null
 }
 
+const INCLUDED_EMOJIS: Array<[RegExp, string]> = [
+  [/kitchen|cabinet|sink|stove/i, '🍳'],
+  [/bath|shower|toilet|wc|washroom/i, '🚿'],
+  [/bed/i, '🛏️'],
+  [/door/i, '🚪'],
+  [/window/i, '🪟'],
+  [/light|lamp|led/i, '💡'],
+  [/electric|wiring|socket|outlet|panel|breaker/i, '🔌'],
+  [/plumb|pipe|water|tap|faucet/i, '🚰'],
+  [/air|a\/c|hvac|heat|cool/i, '❄️'],
+  [/floor/i, '🪵'],
+  [/wall|insulat|roof|ceiling/i, '🧱'],
+  [/furniture|table|chair|sofa/i, '🛋️'],
+  [/lock|key|security/i, '🔐'],
+  [/manual|guide|instruction|document/i, '📘'],
+  [/hardware|screw|bolt|fasten|tool/i, '🔩'],
+  [/ship|deliver|transport|crane/i, '🚚'],
+]
+
+function includedEmoji(item: string): string {
+  return INCLUDED_EMOJIS.find(([pattern]) => pattern.test(item))?.[1] ?? '✅'
+}
+
 const downloadLinkClass =
   'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-opacity hover:opacity-90'
 
@@ -55,6 +78,7 @@ export function ProductInclusionsPanel({
   // fields, not real specifications, so they never appear in the table.
   const kvSpecs = Object.entries(specifications ?? {}).filter(
     ([key]) =>
+      key !== '_size_options' &&
       key !== '_specification_text' &&
       key !== '_specification_file_url' &&
       key !== '_specification_file_name' &&
@@ -78,19 +102,27 @@ export function ProductInclusionsPanel({
   return (
     <div className="flex flex-col gap-3">
       <RailSection
-        title="What's Included"
+        title="📦 What's Included"
+        accent="#0F766E"
         icon={<ListChecks className="h-5 w-5" />}
         meta={included.length > 0 ? `${included.length} items` : undefined}
       >
         {included.length > 0 ? (
-          <ul className="flex flex-col gap-2">
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {included.map((item, index) => (
-              <li key={index} className="flex items-start gap-2.5">
+              <li
+                key={index}
+                className="flex items-center gap-3 rounded-xl border border-teal-100 bg-teal-50/60 px-3 py-2.5"
+              >
                 <span
-                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: GOLD }}
-                />
-                <span className="text-sm leading-relaxed text-gray-700">{item}</span>
+                  aria-hidden="true"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-lg shadow-sm"
+                >
+                  {includedEmoji(item)}
+                </span>
+                <span className="text-[15px] font-bold leading-snug tracking-tight text-gray-900">
+                  {item}
+                </span>
               </li>
             ))}
           </ul>
@@ -102,7 +134,8 @@ export function ProductInclusionsPanel({
       </RailSection>
 
       <RailSection
-        title="Certificates & Standards"
+        title="🛡️ Certificates & Standards"
+        accent="#1D4ED8"
         icon={<ShieldCheck className="h-5 w-5" />}
         meta={certificates.length > 0 ? `${certificates.length}` : undefined}
       >
@@ -141,7 +174,7 @@ export function ProductInclusionsPanel({
         )}
       </RailSection>
 
-      <RailSection title="Specification" icon={<Ruler className="h-5 w-5" />}>
+      <RailSection title="📐 Specification" accent="#B45309" icon={<Ruler className="h-5 w-5" />}>
         {hasSpecs ? (
           <div className="flex flex-col gap-4">
             {kvSpecs.length > 0 && (

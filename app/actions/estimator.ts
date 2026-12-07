@@ -42,10 +42,7 @@ export async function getEstimationTakeoff(
   base64Image: string,
   wallHeight: number
 ): Promise<{ success: boolean; data?: TakeoffResult; error?: string }> {
-  const apiKey =
-    process.env.GEMINI_API_KEY ||
-    process.env.NEXT_PUBLIC_GEMINI_API_KEY ||
-    "AIzaSyB0McI-6PRtRd_V6S8ka3nYMTye9oLrZPE";
+  const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
 
   try {
     console.log("--- INITIATING AI ESTIMATION TAKEOFF ---");

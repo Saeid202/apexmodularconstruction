@@ -66,6 +66,7 @@ export function RichTextEditor({ value, onChange, placeholder }: Props) {
   const [focused, setFocused] = useState(false);
 
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3] },
@@ -280,7 +281,7 @@ export function RichTextEditor({ value, onChange, placeholder }: Props) {
         onClick={() => { editor.commands.focus(); setColorOpen(false); }}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className="bg-white"
+        className="relative bg-white"
       >
         {!editor.getText() && placeholder && (
           <p className="pointer-events-none absolute px-4 pt-3 text-sm text-gray-400 select-none">

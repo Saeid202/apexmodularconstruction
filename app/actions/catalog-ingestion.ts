@@ -4,10 +4,7 @@ import { createServerClient } from "@/lib/supabase/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import * as xlsx from "xlsx";
 import mammoth from "mammoth";
-import { exportImages } from 'pdf-export-images';
-import fs from 'fs';
-import path from 'path';
-import os from 'os';
+import { cropPageImage, extractPdfImagesByPage, isFullPageImage } from '@/lib/catalog/pdf-images';
 
 /**
  * Universal Catalog Ingestor
@@ -35,7 +32,11 @@ export async function processCatalogFile(storagePath: string, fileName: string, 
     const systemPrompt = `
       You are a Apex Modular Construction Catalog Ingestor. 
       Identify all products in the following data. 
-      Extract: name, description, price (Numeric), specifications (JSON), category_slug, page_number, image_description.
+      Extract: name, description, price (Numeric), specifications (JSON), category_slug, page_number, image_description,
+      image_box.
+      image_box is the bounding box of THIS product's own photo on its page, as [ymin, xmin, ymax, xmax]
+      integers on a 0-1000 scale relative to the full page. Use only the product's photo, never the whole page,
+      neighbouring products, tables or text. Use null if the product has no photo.
       Return a JSON array of objects.
     `;
     parts.push({ text: systemPrompt });
@@ -61,7 +62,7 @@ export async function processCatalogFile(storagePath: string, fileName: string, 
     }
 
     // 4. AI INVOCATION
-    const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY || "AIzaSyB0McI-6PRtRd_V6S8ka3nYMTye9oLrZPE";
+    const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
 
@@ -71,38 +72,64 @@ export async function processCatalogFile(storagePath: string, fileName: string, 
     const extractedProducts = JSON.parse(jsonMatch ? jsonMatch[0] : "[]");
 
     // EXTRACT PDF IMAGES
-    const extractedImagesByPage = new Map<number, string>();
+    const extractedImagesByKey = new Map<string, string>();
     if (fileType === "application/pdf") {
-      console.log("Extracting images from PDF using pdf-export-images...");
       try {
-        const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cargoplus-pdf-'));
-        const tempPdfPath = path.join(tempDir, 'temp.pdf');
-        fs.writeFileSync(tempPdfPath, buffer);
-        const images = (await exportImages(tempPdfPath, tempDir)) as any[];
-        
-        for (const img of images) {
-          // img.name format is typically "img_p0_1" where p0 is page index (0-based)
-          const match = img.name.match(/_p(\d+)_/);
-          if (match) {
-            const pageIndex = parseInt(match[1], 10);
-            const pageNumber = pageIndex + 1; // 1-based page number
-            
-            if (!extractedImagesByPage.has(pageNumber)) {
-              const fileBuffer = fs.readFileSync(img.file);
-              const imagePath = `extracted/${sellerId}/${Date.now()}_p${pageNumber}.png`;
-              
-              const { error: uploadError } = await supabase.storage.from("product-images").upload(imagePath, fileBuffer, { contentType: 'image/png' });
-              
-              if (!uploadError) {
-                const { data: pubData } = supabase.storage.from("product-images").getPublicUrl(imagePath);
-                extractedImagesByPage.set(pageNumber, pubData.publicUrl);
-              }
-            }
-          }
+        const pdfImages = await extractPdfImagesByPage(buffer);
+        const productsPerPage = new Map<number, number>();
+        for (const p of extractedProducts) {
+          const page = p.page_number || 1;
+          productsPerPage.set(page, (productsPerPage.get(page) ?? 0) + 1);
         }
-        
-        // Clean up temp dir
-        fs.rmSync(tempDir, { recursive: true, force: true });
+
+        // One photo per product when the page has enough photos, otherwise share the largest.
+        const seenOnPage = new Map<number, number>();
+        for (const [productIndex, p] of extractedProducts.entries()) {
+          const page = p.page_number || 1;
+          const images = pdfImages.get(page);
+          if (!images?.length) continue;
+          const index = seenOnPage.get(page) ?? 0;
+          seenOnPage.set(page, index + 1);
+
+          // Flattened catalog page: crop this product's own photo using the AI-provided box.
+          const flattenedPage = images.find(isFullPageImage);
+          const cropped = flattenedPage && Array.isArray(p.image_box)
+            ? await cropPageImage(flattenedPage, p.image_box.map(Number))
+            : null;
+          if (cropped) {
+            const key = `${page}:crop:${productIndex}`;
+            const croppedPath = `extracted/${sellerId}/${Date.now()}_p${page}_crop${productIndex}.png`;
+            const { error: cropUploadError } = await supabase.storage
+              .from("product-images")
+              .upload(croppedPath, cropped, { contentType: 'image/png' });
+            if (!cropUploadError) {
+              extractedImagesByKey.set(key, supabase.storage.from("product-images").getPublicUrl(croppedPath).data.publicUrl);
+              p._image_key = key;
+              continue;
+            }
+            console.error("PDF image upload failed:", cropUploadError.message);
+          }
+
+          const enough = !flattenedPage && images.length >= (productsPerPage.get(page) ?? 1);
+          const image = enough
+            ? images[index]
+            : images.reduce((best, current) => current.width * current.height > best.width * best.height ? current : best);
+          const key = `${page}:${enough ? index : 'shared'}`;
+          if (extractedImagesByKey.has(key)) {
+            p._image_key = key;
+            continue;
+          }
+          const imagePath = `extracted/${sellerId}/${Date.now()}_p${page}_${enough ? index : 'shared'}.png`;
+          const { error: uploadError } = await supabase.storage
+            .from("product-images")
+            .upload(imagePath, image.data, { contentType: 'image/png' });
+          if (uploadError) {
+            console.error("PDF image upload failed:", uploadError.message);
+            continue;
+          }
+          extractedImagesByKey.set(key, supabase.storage.from("product-images").getPublicUrl(imagePath).data.publicUrl);
+          p._image_key = key;
+        }
       } catch (err) {
         console.error("Failed to extract images from PDF", err);
       }
@@ -124,7 +151,7 @@ export async function processCatalogFile(storagePath: string, fileName: string, 
         specifications: p.specifications,
         category_slug: p.category_slug,
         page_number: pNum,
-        main_image_url: extractedImagesByPage.get(pNum) || null,
+        main_image_url: (p._image_key && extractedImagesByKey.get(p._image_key)) || null,
         ai_metadata: { image_description: p.image_description },
         original_data: p
       };

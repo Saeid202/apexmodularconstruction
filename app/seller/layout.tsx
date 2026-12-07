@@ -1,6 +1,8 @@
 import SellerSidebar from "@/components/layout/SellerSidebar";
 import { LogoutButton } from "./LogoutButton";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function SellerLayout({ children }: { children: React.ReactNode }) {
   return (
     <SellerSidebar>

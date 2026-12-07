@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ShoppingCart, ArrowUpRight, Heart, ShieldCheck, BedDouble, Bath, Ruler } from "lucide-react";
 import type { ProductWithRelations } from "@/types";
 import { OUT_OF_STOCK } from "@/lib/cart/errors";
+import { getStartingPrice, parseSizeOptions, SIZE_OPTIONS_KEY } from "@/lib/product/size-options";
 
 interface ProductCardProps {
   product: ProductWithRelations;
@@ -19,16 +20,19 @@ function getPriceTypeLabel(priceType: string): string {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const sizeOptions = parseSizeOptions(product.specifications?.[SIZE_OPTIONS_KEY]);
   const image = product.images.find((img) => img.isMaster) ?? product.images[0];
+  const imageUrl = image?.url ?? sizeOptions[0]?.images[0];
   const hoverImage = product.images.find((img) => img.id !== image?.id) ?? null;
-  const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.price;
   const [added, setAdded] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [cartError, setCartError] = useState<string | null>(null);
   const inStock = product.stockQuantity > 0;
+  const hasDiscount = sizeOptions.length === 0 && product.compareAtPrice && product.compareAtPrice > product.price;
+  const startingPrice = getStartingPrice(product.price, sizeOptions);
 
-  const showPrice = !product.requireOrderRequest &&   product.price > 0;
+  const showPrice = !product.requireOrderRequest && startingPrice > 0;
   async function handleAddToCart(e: React.MouseEvent) {
     e.preventDefault();
     if (isAdding) return;
@@ -71,10 +75,10 @@ export function ProductCard({ product }: ProductCardProps) {
       {/* Image Section */}
       <div className="relative block aspect-[4/3] overflow-hidden bg-gray-50">
         <Link href={`/products/${product.slug}`} className="block w-full h-full">
-          {image?.url ? (
+          {imageUrl ? (
             <img
-              src={image.url}
-              alt={image.altText ?? product.name}
+              src={imageUrl}
+              alt={image?.altText ?? product.name}
               loading="lazy"
               className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${hoverImage ? 'group-hover:opacity-0 group-hover:scale-105' : 'group-hover:scale-105'}`}
             />
@@ -150,7 +154,7 @@ export function ProductCard({ product }: ProductCardProps) {
               <>
                 <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">From</span>
                 <span className="text-xl font-extrabold tracking-tight text-gray-900 tabular-nums">
-                  ${product.price.toLocaleString("en-CA", { minimumFractionDigits: 0 })}
+                  ${startingPrice.toLocaleString("en-CA", { minimumFractionDigits: 0 })}
                 </span>
                 <span className="text-xs font-bold text-gray-500">CAD</span>
                 <span className="text-[11px] font-semibold whitespace-nowrap text-gray-400">{getPriceTypeLabel(product.priceType)}</span>
@@ -168,6 +172,13 @@ export function ProductCard({ product }: ProductCardProps) {
               className="flex flex-1 min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-[#EA580C] text-xs font-bold text-white transition-all hover:bg-[#C2410C] active:scale-95"
                           >
               Request a Quote
+            </Link>
+          ) : sizeOptions.length > 0 ? (
+            <Link
+              href={`/products/${product.slug}`}
+              className="flex flex-1 min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-[#EA580C] text-xs font-bold text-white transition-colors hover:bg-[#C2410C]"
+            >
+              Choose a size
             </Link>
           ) : (
             <button

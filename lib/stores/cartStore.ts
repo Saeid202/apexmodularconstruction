@@ -12,6 +12,7 @@ export interface CartItem {
   quantity: number
   customizations?: CartCustomizations
   configurationId?: string | null
+  priceError?: string
 }
 
 interface CartStore {

@@ -6,8 +6,9 @@ import { createBrowserClient } from "@/lib/supabase/client";
 import { 
   CheckCircle2, AlertCircle, Trash2, 
   ChevronRight, Save, Rocket, Loader2,
-  Table, LayoutGrid, Filter, Search as SearchIcon, Image as ImageIcon, Upload
+  Table, LayoutGrid, Filter, Search as SearchIcon, Image as ImageIcon, Upload, Pencil, X
 } from "lucide-react";
+import { publishImportBatch } from "@/app/actions/import-publish";
 
 const CP_PURPLE = "#1F2937";
 const CP_GOLD = "#D4AF37";
@@ -18,6 +19,9 @@ export default function IngestionReviewPage() {
   const [batch, setBatch] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [categories, setCategories] = useState<{ id: string; name: string; slug: string; parent_id: string | null }[]>([]);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const supabase = createBrowserClient();
   const router = useRouter();
 
@@ -25,61 +29,77 @@ export default function IngestionReviewPage() {
     async function fetchData() {
       const { data: batchData } = await supabase.from("ingestion_batches").select("*").eq("id", batchId).single();
       const { data: draftData } = await supabase.from("product_drafts").select("*").eq("batch_id", batchId);
-      
+      const { data: categoryData } = await supabase.from("categories").select("id, name, slug, parent_id").order("name");
+
       setBatch(batchData);
-      setDrafts(draftData || []);
+      setCategories(categoryData || []);
+      setDrafts((draftData || []).map((d) => ({
+        ...d,
+        specifications: Object.fromEntries(
+          Object.entries(d.specifications ?? {}).map(([key, value]) => [
+            key,
+            typeof value === "string" ? value : JSON.stringify(value),
+          ])
+        ),
+      })));
       setLoading(false);
     }
     fetchData();
   }, [batchId]);
 
+  useEffect(() => {
+    if (!previewUrl && !editingId) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setPreviewUrl(null);
+      setEditingId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [previewUrl, editingId]);
+
   const updateDraft = (id: string, field: string, value: any) => {
     setDrafts(prev => prev.map(d => d.id === id ? { ...d, [field]: value } : d));
   };
 
-  const publishAll = async () => {
+  const publishAll = async (mode: "draft" | "publish") => {
+    const missingCategory = drafts.find((d) => !categories.some((c) => c.slug === d.category_slug));
+    if (missingCategory) {
+      alert(`Choose a category for "${missingCategory.name || "Untitled product"}" first.`);
+      return;
+    }
+
     setSaving(true);
     try {
-      // First save any edits made to the drafts
-      for (const draft of drafts) {
-        await supabase.from("product_drafts").update({
-          name: draft.name,
-          price: draft.price,
-          category_slug: draft.category_slug
-        }).eq("id", draft.id);
-      }
+      const result = await publishImportBatch(
+        String(batchId),
+        drafts.map((d) => ({
+          id: d.id,
+          name: d.name || "",
+          description: d.description || d.ai_metadata?.image_description || "",
+          price: Number(d.price) || 0,
+          category_slug: d.category_slug,
+          specifications: d.specifications || {},
+        })),
+        mode
+      );
+      if (!result.success) throw new Error(result.error);
 
-      // Then move them to live products
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) throw new Error("Not authenticated");
-      
-      const liveProducts = drafts.map(d => ({
-        seller_id: userData.user!.id,
-        name: d.name,
-        description: d.description || d.ai_metadata?.image_description || '',
-        price: d.price || 0,
-        category_slug: d.category_slug || 'general',
-        main_image_url: d.main_image_url || null,
-        specifications: d.specifications || {},
-        status: 'published'
-      }));
-
-      const { error: insertError } = await supabase.from("products").insert(liveProducts);
-      if (insertError) throw insertError;
-
-      // Update batch and draft statuses
-      await supabase.from("product_drafts").update({ status: 'published' }).eq("batch_id", batchId);
-      await supabase.from("ingestion_batches").update({ status: 'published' }).eq("id", batchId);
-
-      alert(`Successfully published ${drafts.length} products to the live store!`);
+      alert(
+        mode === "draft"
+          ? `Saved ${result.count} products as drafts. Open them from Products to edit and publish.`
+          : `Published ${result.count} products to the live store!`
+      );
       router.push("/seller/products");
     } catch (err: any) {
       console.error(err);
-      alert("Failed to publish: " + err.message);
+      alert("Failed: " + err.message);
     } finally {
       setSaving(false);
     }
   };
+
+  const editingDraft = drafts.find((d) => d.id === editingId) ?? null;
 
   if (loading) {
     return (
@@ -114,14 +134,22 @@ export default function IngestionReviewPage() {
             <Trash2 className="w-4 h-4" />
             <span>Discard Batch</span>
           </button>
+          <button
+            onClick={() => publishAll("draft")}
+            disabled={saving || drafts.length === 0}
+            className="flex items-center space-x-2 px-6 py-4 border-2 border-gray-800 rounded-[24px] text-[10px] font-black uppercase tracking-widest text-gray-800 hover:bg-gray-100 transition-colors disabled:opacity-30"
+          >
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            <span>Save as Drafts</span>
+          </button>
           <button 
-            onClick={publishAll}
+            onClick={() => publishAll("publish")}
             disabled={saving || drafts.length === 0}
             className="flex items-center space-x-3 px-10 py-5 rounded-[24px] text-white font-black text-xs tracking-widest uppercase shadow-2xl transition-all hover:scale-105 active:scale-95 disabled:opacity-30"
             style={{ backgroundColor: CP_PURPLE }}
           >
             {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Rocket className="w-5 h-5" />}
-            <span>Publish All to Live Store</span>
+            <span>Publish Live</span>
           </button>
         </div>
       </div>
@@ -168,7 +196,14 @@ export default function IngestionReviewPage() {
                   </td>
                   <td className="px-8 py-6">
                     {draft.main_image_url ? (
-                      <img src={draft.main_image_url} alt="Product" className="w-16 h-16 object-cover rounded-xl border-2 border-gray-100" />
+                      <button
+                        type="button"
+                        onClick={() => setPreviewUrl(draft.main_image_url)}
+                        aria-label={`Enlarge image of ${draft.name}`}
+                        className="block cursor-zoom-in rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400"
+                      >
+                        <img src={draft.main_image_url} alt="Product" className="w-16 h-16 object-cover rounded-xl border-2 border-gray-100 transition-transform hover:scale-105" />
+                      </button>
                     ) : (
                       <label className="flex flex-col items-center justify-center w-16 h-16 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors group/upload">
                         <Upload className="w-4 h-4 text-gray-400 group-hover/upload:text-amber-500 mb-1" />
@@ -193,9 +228,21 @@ export default function IngestionReviewPage() {
                     </div>
                   </td>
                   <td className="px-8 py-6">
-                    <span className="px-3 py-1 rounded-lg bg-gray-100 text-[10px] font-black uppercase tracking-widest text-gray-500 cursor-pointer hover:bg-gray-200">
-                      {draft.category_slug || 'General'}
-                    </span>
+                    <select
+                      aria-label={`Category for ${draft.name}`}
+                      value={categories.some((c) => c.slug === draft.category_slug) ? draft.category_slug : ""}
+                      onChange={(e) => updateDraft(draft.id, 'category_slug', e.target.value)}
+                      className={`max-w-[190px] rounded-lg border px-3 py-2 text-xs font-bold ${
+                        categories.some((c) => c.slug === draft.category_slug)
+                          ? 'border-gray-200 bg-white text-gray-800'
+                          : 'border-red-300 bg-red-50 text-red-600'
+                      }`}
+                    >
+                      <option value="">Choose category…</option>
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.slug}>{c.parent_id ? `— ${c.name}` : c.name}</option>
+                      ))}
+                    </select>
                   </td>
                   <td className="px-8 py-6">
                     <div className="flex items-center space-x-2">
@@ -210,9 +257,16 @@ export default function IngestionReviewPage() {
                     </div>
                   </td>
                   <td className="px-8 py-6">
-                    <button className="p-2 rounded-lg text-gray-300 hover:text-red-500 transition-colors">
-                      <Trash2 className="w-5 h-5" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(draft.id)}
+                        className="flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-gray-700 hover:border-amber-400 hover:bg-amber-50"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -227,6 +281,134 @@ export default function IngestionReviewPage() {
            </div>
         )}
       </div>
+
+      {previewUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image preview"
+          onClick={() => setPreviewUrl(null)}
+          className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/80 p-6"
+        >
+          <button
+            type="button"
+            onClick={() => setPreviewUrl(null)}
+            aria-label="Close preview"
+            className="absolute right-6 top-6 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <img src={previewUrl} alt="Product preview" className="max-h-full max-w-full rounded-xl bg-white object-contain" />
+        </div>
+      )}
+
+      {editingDraft && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit product"
+          onClick={() => setEditingId(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-black text-gray-900">Edit product</h2>
+              <button type="button" onClick={() => setEditingId(null)} aria-label="Close" className="rounded-full p-1.5 hover:bg-gray-100">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            {editingDraft.main_image_url && (
+              <img src={editingDraft.main_image_url} alt="" className="h-40 w-full rounded-xl border border-gray-100 bg-gray-50 object-contain" />
+            )}
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-gray-600">Product name</span>
+              <input
+                value={editingDraft.name || ""}
+                onChange={(e) => updateDraft(editingDraft.id, "name", e.target.value)}
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+              />
+            </label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block space-y-1">
+                <span className="text-xs font-bold text-gray-600">Price (CAD)</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={editingDraft.price ?? ""}
+                  onChange={(e) => updateDraft(editingDraft.id, "price", e.target.value)}
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-xs font-bold text-gray-600">Category</span>
+                <select
+                  value={categories.some((c) => c.slug === editingDraft.category_slug) ? editingDraft.category_slug : ""}
+                  onChange={(e) => updateDraft(editingDraft.id, "category_slug", e.target.value)}
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                >
+                  <option value="">Choose category…</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.slug}>{c.parent_id ? `— ${c.name}` : c.name}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-gray-600">Description</span>
+              <textarea
+                rows={4}
+                value={editingDraft.description ?? editingDraft.ai_metadata?.image_description ?? ""}
+                onChange={(e) => updateDraft(editingDraft.id, "description", e.target.value)}
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+              />
+            </label>
+            <div className="space-y-2">
+              <p className="text-xs font-bold text-gray-600">Specifications</p>
+              {Object.entries(editingDraft.specifications as Record<string, string>).map(([key, value]) => (
+                <div key={key} className="grid grid-cols-[1fr_1.5fr_auto] gap-2">
+                  <input
+                    readOnly
+                    value={key}
+                    aria-label="Specification name"
+                    className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-sm font-semibold"
+                  />
+                  <input
+                    value={value}
+                    aria-label={`${key} value`}
+                    onChange={(e) => updateDraft(editingDraft.id, "specifications", { ...editingDraft.specifications, [key]: e.target.value })}
+                    className="rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove ${key}`}
+                    onClick={() => {
+                      const { [key]: _removed, ...rest } = editingDraft.specifications;
+                      updateDraft(editingDraft.id, "specifications", rest);
+                    }}
+                    className="rounded-lg p-2 text-gray-400 hover:text-red-500"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setEditingId(null)}
+                className="rounded-xl px-6 py-2.5 text-xs font-black uppercase tracking-widest text-white"
+                style={{ backgroundColor: CP_PURPLE }}
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

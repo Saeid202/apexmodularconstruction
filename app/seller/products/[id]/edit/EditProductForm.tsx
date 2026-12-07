@@ -30,6 +30,10 @@ import {
   type VariantSlot,
 } from '@/components/seller/DraggableVariantGrid'
 import { SpecificationsEditor } from '@/components/seller/SpecificationsEditor'
+import { ProductDimensionsFields } from '@/components/seller/ProductDimensionsFields'
+import { HouseSizeOptionsEditor, sizeOptionsToDrafts, uploadSizeOptions, type HouseSizeDraft } from '@/components/seller/HouseSizeOptionsEditor'
+import { parseSizeOptions, SIZE_OPTIONS_KEY, type HouseSizeOption } from '@/lib/product/size-options'
+import { saveProductSizeOption } from '@/app/actions/product-size-options'
 import { RichTextEditor } from '@/components/seller/RichTextEditor'
 import { ProductDocumentsEditor, type DocSlot } from '@/components/seller/ProductDocumentsEditor'
 import { saveProductDocuments } from '@/app/actions/product-documents'
@@ -115,6 +119,9 @@ export function EditProductForm({
   const [error, setError] = useState<string | null>(null)
   const [variants, setVariants] = useState<VariantSlot[]>([])
   const [specs, setSpecs] = useState<{ key: string; value: string }[]>([])
+  const [sizeOptions, setSizeOptions] = useState(() => sizeOptionsToDrafts(
+    parseSizeOptions((product.specifications as Record<string, unknown> | null)?.[SIZE_OPTIONS_KEY])
+  ))
   const [requireOrderRequest, setRequireOrderRequest] = useState<boolean>(
     (product as any).require_order_request ?? false
   )
@@ -301,6 +308,18 @@ export function EditProductForm({
     setSpecs(updated)
   }
 
+  const saveHouseSizeOption = async (option: HouseSizeDraft): Promise<HouseSizeOption> => {
+    const supabase = createBrowserClient()
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    if (authError) throw new Error(authError.message)
+    if (!user) throw new Error('Not authenticated.')
+
+    const [savedOption] = await uploadSizeOptions([option], user.id)
+    const result = await saveProductSizeOption(product.id, savedOption)
+    if (result.error) throw new Error(result.error)
+    return savedOption
+  }
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setLoading(true)
@@ -319,6 +338,9 @@ export function EditProductForm({
         setError('Not authenticated')
         setLoading(false)
         return
+      }
+      if (sizeOptions.length > 0 && formData.get('priceType') !== 'unit') {
+        throw new Error('House size options require the price type to be per unit.')
       }
 
       console.log('🚀 Starting product save process...')
@@ -448,6 +470,10 @@ export function EditProductForm({
       if (showcaseHighlights.trim()) specObj['_highlights'] = showcaseHighlights.trim()
       if (showcaseWhyChoose.trim()) specObj['_why_choose'] = showcaseWhyChoose.trim()
       if (hardware) specObj['Hardware'] = hardware
+      if (sizeOptions.length > 0) {
+        setLoadingMsg('Uploading size option photos and specification sheets…')
+        specObj[SIZE_OPTIONS_KEY] = JSON.stringify(await uploadSizeOptions(sizeOptions, user.id))
+      }
 
       if (specText) {
         specObj['_specification_text'] = specText
@@ -652,6 +678,12 @@ export function EditProductForm({
             placeholder="Describe your product — materials, dimensions, key features, use cases…"
           />
         </Field>
+        <ProductDimensionsFields specs={specs} onChange={setSpecs} />
+        <HouseSizeOptionsEditor
+          options={sizeOptions}
+          onChange={setSizeOptions}
+          onSaveOption={saveHouseSizeOption}
+        />
       </div>
 
       {/* Card 4: Pricing & Inventory */}
@@ -1316,75 +1348,77 @@ export function EditProductForm({
       </div>
 
       {/* Card 9: Specifications */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-6">
-        <Section title="9. Specifications" />
-        <Field label="9.1 Technical Specifications" hint="Add structured key-value specifications (e.g., Width: 3m, Height: 2.8m).">
-          <SpecificationsEditor specs={specs} onChange={setSpecs} />
-        </Field>
-        
-        <Field label="9.2 Specifications Detail" hint="Write a freeform description of specifications (materials, finishes, layout, etc.).">
-          <RichTextEditor
-            value={specText}
-            onChange={setSpecText}
-            placeholder="Write specification description..."
-          />
-        </Field>
+      {sizeOptions.length === 0 && (
+        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-6">
+          <Section title="9. Specifications" />
+          <Field label="9.1 Technical Specifications" hint="Add structured key-value specifications (e.g., Width: 3m, Height: 2.8m).">
+            <SpecificationsEditor specs={specs} onChange={setSpecs} />
+          </Field>
 
-        <Field label="9.3 Specification Sheet (PDF/Doc)" hint="Upload a specification document for the buyer to download.">
-          <div className="flex items-center gap-3 p-4 rounded-xl border border-dashed" style={{ borderColor: `${GOLD}66`, backgroundColor: '#FDFBF7' }}>
-            <div className="flex-1">
-              {specFile.name ? (
-                <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-                  <File className="h-4 w-4 text-gray-800" />
-                  <span>{specFile.name}</span>
-                  {specFile.url && (
-                    <a
-                      href={specFile.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs text-blue-600 hover:underline font-normal"
-                    >
-                      (View Existing)
-                    </a>
-                  )}
-                </div>
-              ) : (
-                <p className="text-xs text-gray-400">No specification sheet uploaded.</p>
-              )}
+          <Field label="9.2 Specifications Detail" hint="Write a freeform description of specifications (materials, finishes, layout, etc.).">
+            <RichTextEditor
+              value={specText}
+              onChange={setSpecText}
+              placeholder="Write specification description..."
+            />
+          </Field>
+
+          <Field label="9.3 Specification Sheet (PDF/Doc)" hint="Upload a specification document for the buyer to download.">
+            <div className="flex items-center gap-3 p-4 rounded-xl border border-dashed" style={{ borderColor: `${GOLD}66`, backgroundColor: '#FDFBF7' }}>
+              <div className="flex-1">
+                {specFile.name ? (
+                  <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
+                    <File className="h-4 w-4 text-gray-800" />
+                    <span>{specFile.name}</span>
+                    {specFile.url && (
+                      <a
+                        href={specFile.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-blue-600 hover:underline font-normal"
+                      >
+                        (View Existing)
+                      </a>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-xs text-gray-400">No specification sheet uploaded.</p>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold text-gray-800 hover:bg-amber-50 cursor-pointer transition-colors" style={{ borderColor: `${PURPLE}44` }}>
+                  <Upload className="h-3.5 w-3.5" />
+                  Upload File
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx,.xls,.xlsx"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) {
+                        setSpecFile({
+                          url: specFile.url,
+                          name: file.name,
+                          file: file,
+                        })
+                      }
+                    }}
+                    className="hidden"
+                  />
+                </label>
+                {specFile.name && (
+                  <button
+                    type="button"
+                    onClick={() => setSpecFile({ url: null, name: null, file: null })}
+                    className="flex items-center justify-center p-1.5 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition-colors"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
             </div>
-            <div className="flex gap-2">
-              <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold text-gray-800 hover:bg-amber-50 cursor-pointer transition-colors" style={{ borderColor: `${PURPLE}44` }}>
-                <Upload className="h-3.5 w-3.5" />
-                Upload File
-                <input
-                  type="file"
-                  accept=".pdf,.doc,.docx,.xls,.xlsx"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0]
-                    if (file) {
-                      setSpecFile({
-                        url: specFile.url,
-                        name: file.name,
-                        file: file,
-                      })
-                    }
-                  }}
-                  className="hidden"
-                />
-              </label>
-              {specFile.name && (
-                <button
-                  type="button"
-                  onClick={() => setSpecFile({ url: null, name: null, file: null })}
-                  className="flex items-center justify-center p-1.5 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition-colors"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          </div>
-        </Field>
-      </div>
+          </Field>
+        </div>
+      )}
 
       {/* Card 10: Augmented Reality (AR) Assets */}
       <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-6">

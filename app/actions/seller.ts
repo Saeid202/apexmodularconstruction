@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { revalidatePath } from 'next/cache'
 import type { Product, ProductImage, Category, Seller } from '@/types/database'
 import type { CustomizationGroup, CustomizationOption } from '@/types'
+import { parseSizeOptions, SIZE_OPTIONS_KEY } from '@/lib/product/size-options'
 
 const DEFAULT_WALL_MASK_URL = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="white"/></svg>').toString('base64')}`
 
@@ -367,6 +368,15 @@ export async function createProduct(formData: FormData): Promise<{
       }
     }
 
+    try {
+      const options = parseSizeOptions((specifications as Record<string, unknown>)[SIZE_OPTIONS_KEY])
+      if (options.length > 0 && priceType !== 'unit') {
+        return { data: null, error: 'House size options require the price type to be per unit.' }
+      }
+    } catch (error) {
+      return { data: null, error: error instanceof Error ? error.message : 'Invalid size options.' }
+    }
+
     // Parse what_is_included and certificates_standards from form data
     let whatIsIncluded: string[] = []
     const whatIsIncludedStr = formData.get('whatIsIncluded') as string | null
@@ -589,6 +599,15 @@ export async function updateProduct(
           specifications[key] = value
         }
       }
+    }
+
+    try {
+      const options = parseSizeOptions((specifications as Record<string, unknown>)[SIZE_OPTIONS_KEY])
+      if (options.length > 0 && priceType !== 'unit') {
+        return { data: null, error: 'House size options require the price type to be per unit.' }
+      }
+    } catch (error) {
+      return { data: null, error: error instanceof Error ? error.message : 'Invalid size options.' }
     }
 
     const requireOrderRequest = formData.get('requireOrderRequest') === 'true'

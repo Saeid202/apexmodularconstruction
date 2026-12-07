@@ -92,9 +92,13 @@ function CartItemRow({ item }: { item: CartItem }) {
             ))}
           </div>
         )}
-        <p className="text-sm font-semibold" style={{ color: PURPLE }}>
-          {formatCAD(item.productPrice)}
-        </p>
+        {item.priceError ? (
+          <p role="alert" className="text-xs font-semibold text-red-700">{item.priceError}</p>
+        ) : (
+          <p className="text-sm font-semibold" style={{ color: PURPLE }}>
+            {formatCAD(item.productPrice)}
+          </p>
+        )}
       </div>
 
       {/* Quantity stepper + line total + remove */}
@@ -129,7 +133,7 @@ function CartItemRow({ item }: { item: CartItem }) {
 
         {/* Line total */}
         <p className="text-sm font-bold" style={{ color: GOLD }}>
-          {formatCAD(lineTotal)}
+          {item.priceError ? '—' : formatCAD(lineTotal)}
         </p>
 
         {/* Remove */}
@@ -308,7 +312,7 @@ export default function CartPage() {
               <button
                 type="button"
                 onClick={handleProceedToCheckout}
-                disabled={isCheckingOut || items.length === 0}
+                disabled={isCheckingOut || items.length === 0 || items.some((item) => item.priceError)}
                 className="flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-base font-bold text-white transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 style={{ backgroundColor: PURPLE, border: `2px solid ${GOLD}` }}
               >

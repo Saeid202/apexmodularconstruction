@@ -49,6 +49,13 @@ export function ProductActions({ productId, productName, productSlug, productSta
 
   return (
     <div className="flex items-center justify-end gap-1">
+      <Link href={`/seller/products/${productId}/edit`} title="Edit product"
+        aria-label={`Edit ${productName}`}
+        className="flex h-8 shrink-0 items-center justify-center gap-1 rounded-lg bg-amber-50 px-2 text-xs font-semibold transition-colors hover:bg-amber-100"
+        style={{ color: PURPLE }}>
+        <Pencil className="h-4 w-4" aria-hidden="true" />
+        Edit
+      </Link>
       {/* Toggle draft/publish */}
       <button
         type="button"
@@ -80,11 +87,6 @@ export function ProductActions({ productId, productName, productSlug, productSta
         style={{ color: PURPLE }}>
         <FileDown className="h-4 w-4" />
       </button>
-      <Link href={`/seller/products/${productId}/edit`} title="Edit product"
-        className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-[#FEF3C7]"
-        style={{ color: PURPLE }}>
-        <Pencil className="h-4 w-4" />
-      </Link>
       <button type="button"
         title="Delete product"
         onClick={handleDelete}

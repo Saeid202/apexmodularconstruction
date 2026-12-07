@@ -58,6 +58,14 @@ export function CheckoutFlow({ userEmail, userName }: Props) {
   const totalCents = taxBreakdown ? Math.round(taxBreakdown.total * 100) : 0;
   const totalDisplay = taxBreakdown ? `$${taxBreakdown.total.toFixed(2)} CAD` : "";
 
+  if (items.some((item) => item.priceError)) {
+    return (
+      <div role="alert" className="mx-auto max-w-2xl p-8 text-red-700">
+        A selected size is no longer available. Return to your cart to remove it before checkout.
+      </div>
+    );
+  }
+
   return (
     <div style={{ maxWidth: 720, margin: "0 auto", padding: "2rem 1rem" }}>
       {/* Progress indicator */}
@@ -134,6 +142,8 @@ export function CheckoutFlow({ userEmail, userName }: Props) {
               <PaymentStep
                 totalCents={totalCents}
                 totalDisplay={totalDisplay}
+                items={items}
+                province={taxBreakdown.province}
                 onBack={() => setStep(2)}
                 onSuccess={handlePaymentSuccess}
               />

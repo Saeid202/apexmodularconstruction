@@ -15,7 +15,7 @@ interface AIDesignerResponse {
 }
 
 export async function generateStudioDesign(prompt: string, currentConfig: Record<string, any>) {
-  const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY || "AIzaSyB0McI-6PRtRd_V6S8ka3nYMTye9oLrZPE";
+  const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
 
   try {
     const genAI = new GoogleGenerativeAI(apiKey);

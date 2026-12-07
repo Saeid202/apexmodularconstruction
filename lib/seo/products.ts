@@ -1,4 +1,5 @@
 import type { ProductWithRelations } from '@/types'
+import { parseSizeOptions, SIZE_OPTIONS_KEY } from '@/lib/product/size-options'
 
 export const SITE_ORIGIN = 'https://apexmodularconstruction.com'
 
@@ -60,7 +61,10 @@ export function getProductCanonicalUrl(slug: string) {
 }
 
 export function getProductJsonLd(product: ProductWithRelations, url: string) {
-  const images = product.images.map((image) => image.url).filter(Boolean)
+  const sizeOptions = parseSizeOptions(product.specifications?.[SIZE_OPTIONS_KEY])
+  const productImages = product.images.map((image) => image.url).filter(Boolean)
+  const images = productImages.length > 0 ? productImages : sizeOptions.flatMap((option) => option.images)
+  const offerPrice = sizeOptions[0]?.price ?? product.price
 
   const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -75,14 +79,14 @@ export function getProductJsonLd(product: ProductWithRelations, url: string) {
   if (
     !product.requireOrderRequest &&
     product.priceType === 'unit' &&
-    Number.isFinite(product.price) &&
-    product.price > 0
+    Number.isFinite(offerPrice) &&
+    offerPrice > 0
   ) {
     schema.offers = {
       '@type': 'Offer',
       url,
       priceCurrency: 'CAD',
-      price: product.price.toFixed(2),
+      price: offerPrice.toFixed(2),
       availability: product.stockQuantity > 0
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock',

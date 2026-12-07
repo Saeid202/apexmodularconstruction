@@ -18,6 +18,17 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## House size options
+
+When house size options are added, the main product's price, dimensions and photos
+represent the default 20ft size. Add other sizes in the seller product form with a
+per-unit CAD price, dimensions in millimetres and at least one photo each. An
+explicit 20ft option overrides the main product details. Buyers can select a size
+on the product page; its photos, price and dimensions update together. Stock
+remains shared at the product level.
+
+Run the focused checks with `npx tsx scripts/test-size-options.ts`.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

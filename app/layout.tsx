@@ -22,16 +22,15 @@ export const metadata: Metadata = {
     template: "%s | Apex Modular Construction",
   },
   description:
-    "Apex Modular Construction is a B2C e-commerce marketplace connecting Canadian customers with Chinese sellers offering prefabricated modular homes and construction materials. Shop quality products with secure payment and fast shipping.",
+    "Buy prefabricated and expandable container homes, modular houses and construction materials in Canada. CSA-aware guidance, secure CAD payment and delivery from trusted manufacturers.",
   keywords: [
+    "prefabricated homes Canada",
+    "expandable container house",
+    "modular homes",
+    "prefab ADU",
+    "foldable house",
     "construction materials",
-    "robots",
-    "e-commerce",
-    "marketplace",
-    "Canadian shopping",
     "building supplies",
-    "automation",
-    "industrial equipment",
     "Apex Modular Construction",
   ],
   authors: [{ name: "Apex Modular Construction" }],
@@ -44,22 +43,13 @@ export const metadata: Metadata = {
     siteName: "Apex Modular Construction",
     title: "Apex Modular Construction - Prefabricated Homes & Materials Marketplace",
     description:
-      "Shop quality construction materials and robots from trusted Chinese sellers. Secure payment in CAD, Canadian tax compliance, and fast shipping.",
-    images: [
-      {
-        url: "https://apexmodularconstruction.com/logo.png",
-        width: 1200,
-        height: 630,
-        alt: "Apex Modular Construction - Your Trusted Partner for Construction Success",
-      },
-    ],
+      "Prefabricated and expandable homes plus construction materials from trusted manufacturers. Secure payment in CAD and delivery across Canada.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Apex Modular Construction - Construction Materials & Robots Marketplace",
+    title: "Apex Modular Construction - Prefabricated Homes & Materials Marketplace",
     description:
-      "Shop quality construction materials and robots from trusted Chinese sellers.",
-    images: ["https://apexmodularconstruction.com/logo.png"],
+      "Prefabricated and expandable homes plus construction materials from trusted manufacturers.",
   },
   robots: {
     index: true,
@@ -78,6 +68,27 @@ export const metadata: Metadata = {
     apple: "/icons/icon-192.png",
   },
   manifest: "/manifest.json",
+};
+
+const siteJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://apexmodularconstruction.com/#organization",
+      name: "Apex Modular Construction",
+      url: "https://apexmodularconstruction.com",
+      logo: "https://apexmodularconstruction.com/logo.png",
+      areaServed: { "@type": "Country", name: "Canada" },
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://apexmodularconstruction.com/#website",
+      url: "https://apexmodularconstruction.com",
+      name: "Apex Modular Construction",
+      publisher: { "@id": "https://apexmodularconstruction.com/#organization" },
+    },
+  ],
 };
 
 export default async function RootLayout({
@@ -102,6 +113,10 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} antialiased`} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col overflow-x-hidden" suppressHydrationWarning>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
+        />
         <ServiceWorkerRegistrar />
         <CartSessionSync />
         <ConditionalShell

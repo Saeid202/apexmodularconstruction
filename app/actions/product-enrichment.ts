@@ -7,7 +7,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
  * Reads a spec-sheet image (URL or Base64) and extracts structured data.
  */
 export async function enrichProductFromImage(imageInput: { url?: string, base64?: string }) {
-  const apiKey = "AIzaSyB0McI-6PRtRd_V6S8ka3nYMTye9oLrZPE";
+  const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
   
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
