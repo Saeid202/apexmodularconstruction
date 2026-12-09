@@ -2,6 +2,7 @@
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { OrbitControls, PointerLockControls } from '@react-three/drei'
+import Image from 'next/image'
 import { startTransition, useEffect, useMemo, useRef, useState } from 'react'
 import { BufferAttribute, DoubleSide, ExtrudeGeometry, Plane, Raycaster, RepeatWrapping, Shape, ShapeGeometry, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3 } from 'three'
 import { AlertCircle, Box, Calculator, Check, DoorOpen, ExternalLink, PanelsTopLeft, Ruler, Search, Square, X } from 'lucide-react'
@@ -11,6 +12,7 @@ import { distanceBetweenPoints, planPointToNormalized, snapToGrid } from '@/lib/
 import type { Point, RoomType } from '@/lib/building-designer/types'
 
 type ConstructionSystem = 'steel_frame' | 'sandwich_panel'
+type BuildingType = 'industrial' | 'residential'
 type DesignerMode = 'exterior' | 'interior'
 type FloorPlanTemplate = 'open' | 'one-bedroom' | 'two-bedroom' | 'empty'
 type InteriorView = 'floor-plan' | 'walkthrough'
@@ -65,7 +67,7 @@ interface ImportedDoor {
 
 const wallPanelOptions: readonly WallPanelOption[] = [
   { id: 'solid', name: 'Solid color', description: 'Use the selected wall finish' },
-  { id: 'wood-grain', name: 'Wood-grain insulated panel', description: 'Vertical ribbed panel', image: '/wall-panels/wood-panel-texture.png' },
+  { id: 'wood-grain', name: 'Wood-grain insulated panel', description: 'Vertical ribbed panel', image: '/wall-panels/wood-panel-texture.webp' },
 ]
 
 function getPanelTextureUrl(product: CatalogProduct) {
@@ -125,8 +127,8 @@ function InteriorFloorPlan({
   length: number
   width: number
 }) {
-  const [template, setTemplate] = useState<FloorPlanTemplate>('one-bedroom')
-  const [partitions, setPartitions] = useState<InteriorPartition[]>(() => getTemplatePartitions('one-bedroom'))
+  const [template, setTemplate] = useState<FloorPlanTemplate>('empty')
+  const [partitions, setPartitions] = useState<InteriorPartition[]>(() => getTemplatePartitions('empty'))
   const [selectedPartitionId, setSelectedPartitionId] = useState<number | null>(null)
   const [draggingPartitionId, setDraggingPartitionId] = useState<number | null>(null)
   const [rooms, setRooms] = useState<InteriorRoom[]>([])
@@ -935,6 +937,8 @@ function BuildingPreview({
 
 export default function BuildingDesignerPage() {
   let mode: DesignerMode = 'exterior'
+  const [buildingType, setBuildingType] = useState<BuildingType>('industrial')
+  const [residentialView, setResidentialView] = useState<'exterior' | 'floor-plan'>('floor-plan')
   const [dimensions, setDimensions] = useState({ length: '32', width: '20', height: '10' })
   const [interiorWallColor, setInteriorWallColor] = useState('#D8E4E0')
   const [interiorFloorColor, setInteriorFloorColor] = useState('#D8C8A8')
@@ -1227,12 +1231,41 @@ export default function BuildingDesignerPage() {
         <div className="mx-auto max-w-7xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#B7D7C8]">Cargoplus Design Studio</p>
           <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">Design your modular building</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-6 text-[#D8E4E0] sm:text-base">Start with the dimensions, choose the construction system, and shape a visual concept before requesting a quote.</p>
+          <p className="mt-4 max-w-2xl text-sm leading-6 text-[#D8E4E0] sm:text-base">Choose an industrial or residential building, then shape its dimensions and design before requesting a quote.</p>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[minmax(300px,360px)_1fr]">
-        <aside className="space-y-5 rounded-2xl border border-[#D6DFDC] bg-white p-5 shadow-sm">
+      <section className={`mx-auto grid max-w-7xl gap-6 px-5 py-8 sm:px-8 ${buildingType === 'industrial' ? 'lg:grid-cols-[minmax(300px,360px)_1fr]' : ''}`}>
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-gradient-to-r from-[#203238] via-[#2C8065] to-[#A7654B] p-1.5 shadow-sm" aria-label="Building type">
+              <button
+                type="button"
+                aria-pressed={buildingType === 'industrial'}
+                onClick={() => setBuildingType('industrial')}
+                className={`rounded-xl px-3 py-3 text-left transition-colors ${buildingType === 'industrial' ? 'bg-[#A7654B] text-white shadow-md ring-1 ring-white/60' : 'bg-white/90 text-[#7C3F2D] hover:bg-white'}`}
+              >
+                <span className="block text-sm font-bold">Industrial steel frame</span>
+                <span className="mt-0.5 block text-[10px] opacity-90">Steel frame or sandwich panel</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={buildingType === 'residential'}
+                onClick={() => {
+                  setBuildingType('residential')
+                  setResidentialView('floor-plan')
+                  setWallPanelCenterOpen(false)
+                }}
+                className={`rounded-xl px-3 py-3 text-left transition-colors ${buildingType === 'residential' ? 'bg-[#2C8065] text-white shadow-md ring-1 ring-white/60' : 'bg-white/90 text-[#23634F] hover:bg-white'}`}
+              >
+                <span className="block text-sm font-bold">Residential</span>
+                <span className="mt-0.5 block text-[10px] opacity-90">Plan your home layout</span>
+              </button>
+          </div>
+
+          {buildingType === 'residential' ? (
+            <div className="min-h-[320px] rounded-2xl border border-[#D6DFDC] bg-white shadow-sm" aria-label="Residential (empty)" />
+          ) : (
+          <aside className="space-y-5 rounded-2xl border border-[#D6DFDC] bg-white p-5 shadow-sm">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">1. Building size</p>
             <div className="mt-4 grid grid-cols-3 gap-3">
@@ -1247,19 +1280,23 @@ export default function BuildingDesignerPage() {
 
           <>
           <div className="border-t border-[#E3EBE8] pt-5">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">2. Construction system</p>
-            <div className="mt-3 grid gap-2">
-              {[
-                ['steel_frame', 'Steel frame', 'Structural steel frame with exterior panels'],
-                ['sandwich_panel', 'Sandwich panel', 'Insulated panel shell'],
-              ].map(([value, label, description]) => (
-                <button key={value} type="button" onClick={() => setSystem(value as ConstructionSystem)} className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors ${system === value ? 'border-[#2C8065] bg-[#EEF7F2]' : 'border-[#D6DFDC] hover:bg-[#F5F7F6]'}`}>
-                  <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${system === value ? 'bg-[#2C8065] text-white' : 'bg-[#EAF0ED] text-[#55716A]'}`}><Box className="h-4 w-4" /></span>
-                  <span className="flex-1"><span className="block text-sm font-bold">{label}</span><span className="block text-xs text-[#71847E]">{description}</span></span>
-                  {system === value && <Check className="h-4 w-4 text-[#2C8065]" />}
-                </button>
-              ))}
-            </div>
+            {buildingType === 'industrial' && (
+              <>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">2. Construction system</p>
+                <div className="mt-3 grid gap-2">
+                  {[
+                    ['steel_frame', 'Steel frame', 'Structural steel frame with exterior panels'],
+                    ['sandwich_panel', 'Sandwich panel', 'Insulated panel shell'],
+                  ].map(([value, label, description]) => (
+                    <button key={value} type="button" onClick={() => setSystem(value as ConstructionSystem)} className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors ${system === value ? 'border-[#2C8065] bg-[#EEF7F2]' : 'border-[#D6DFDC] hover:bg-[#F5F7F6]'}`}>
+                      <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${system === value ? 'bg-[#2C8065] text-white' : 'bg-[#EAF0ED] text-[#55716A]'}`}><Box className="h-4 w-4" /></span>
+                      <span className="flex-1"><span className="block text-sm font-bold">{label}</span><span className="block text-xs text-[#71847E]">{description}</span></span>
+                      {system === value && <Check className="h-4 w-4 text-[#2C8065]" />}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
             <div className="mt-4 border-t border-[#E3EBE8] pt-4">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">Wall finish</p>
@@ -1287,53 +1324,59 @@ export default function BuildingDesignerPage() {
                   />
                 ))}
               </div>
-              <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">Wall panel</p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {wallPanelOptions.map((panel) => (
+              {buildingType === 'industrial' && (
+                <>
+                  <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">Wall panel</p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    {wallPanelOptions.map((panel) => (
+                      <button
+                        key={panel.id}
+                        type="button"
+                        onClick={() => {
+                          setWallPanel(panel.id)
+                          setSelectedWallPanel(null)
+                          window.localStorage.removeItem(WALL_PANEL_SELECTION_KEY)
+                        }}
+                        className={`overflow-hidden rounded-lg border text-left transition-colors ${wallPanel === panel.id ? 'border-[#2C8065] bg-[#EEF7F2] ring-2 ring-[#2C8065]/15' : 'border-[#D6DFDC] hover:bg-[#F5F7F6]'}`}
+                      >
+                        <div className="relative h-16 bg-[#D8C8A8]">
+                          {panel.image && <Image src={panel.image} alt="" fill sizes="160px" loading="lazy" className="object-cover" />}
+                        </div>
+                        <span className="block px-2 py-2 text-xs font-bold text-[#1B272B]">{panel.name}</span>
+                        <span className="block px-2 pb-2 text-[10px] text-[#71847E]">{panel.description}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {selectedWallPanel && (
+                    <div className="mt-3 flex items-center gap-3 rounded-lg border border-[#B7D7C8] bg-[#F2FAF6] p-2">
+                      <div className="h-12 w-14 shrink-0 overflow-hidden rounded-md bg-[#D8C8A8]">
+                        {(selectedWallPanel.product_images[0]?.url || getPanelTextureUrl(selectedWallPanel)) && (
+                          <img src={selectedWallPanel.product_images[0]?.url || getPanelTextureUrl(selectedWallPanel) || ''} alt="" className="h-full w-full object-cover" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-bold text-[#1B272B]">{selectedWallPanel.name}</p>
+                        <p className="truncate text-[10px] text-[#55716A]">Imported from Wall Panel Center</p>
+                      </div>
+                      <Check className="h-4 w-4 shrink-0 text-[#2C8065]" />
+                    </div>
+                  )}
                   <button
-                    key={panel.id}
                     type="button"
-                    onClick={() => {
-                      setWallPanel(panel.id)
-                      setSelectedWallPanel(null)
-                      window.localStorage.removeItem(WALL_PANEL_SELECTION_KEY)
-                    }}
-                    className={`overflow-hidden rounded-lg border text-left transition-colors ${wallPanel === panel.id ? 'border-[#2C8065] bg-[#EEF7F2] ring-2 ring-[#2C8065]/15' : 'border-[#D6DFDC] hover:bg-[#F5F7F6]'}`}
+                    onClick={openWallPanelCenter}
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[#2C8065] px-3 py-2.5 text-sm font-bold text-[#23634F] transition-colors hover:bg-[#EEF7F2]"
                   >
-                    <div className="h-16 bg-[#D8C8A8]" style={panel.image ? { backgroundImage: `url(${panel.image})`, backgroundPosition: 'center', backgroundSize: 'cover' } : undefined} />
-                    <span className="block px-2 py-2 text-xs font-bold text-[#1B272B]">{panel.name}</span>
-                    <span className="block px-2 pb-2 text-[10px] text-[#71847E]">{panel.description}</span>
+                    <Search className="h-4 w-4" />
+                    Browse Wall Panel Center
+                    <ExternalLink className="h-3.5 w-3.5" />
                   </button>
-                ))}
-              </div>
-              {selectedWallPanel && (
-                <div className="mt-3 flex items-center gap-3 rounded-lg border border-[#B7D7C8] bg-[#F2FAF6] p-2">
-                  <div className="h-12 w-14 shrink-0 overflow-hidden rounded-md bg-[#D8C8A8]">
-                    {(selectedWallPanel.product_images[0]?.url || getPanelTextureUrl(selectedWallPanel)) && (
-                      <img src={selectedWallPanel.product_images[0]?.url || getPanelTextureUrl(selectedWallPanel) || ''} alt="" className="h-full w-full object-cover" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-bold text-[#1B272B]">{selectedWallPanel.name}</p>
-                    <p className="truncate text-[10px] text-[#55716A]">Imported from Wall Panel Center</p>
-                  </div>
-                  <Check className="h-4 w-4 shrink-0 text-[#2C8065]" />
-                </div>
+                </>
               )}
-              <button
-                type="button"
-                onClick={openWallPanelCenter}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[#2C8065] px-3 py-2.5 text-sm font-bold text-[#23634F] transition-colors hover:bg-[#EEF7F2]"
-              >
-                <Search className="h-4 w-4" />
-                Browse Wall Panel Center
-                <ExternalLink className="h-3.5 w-3.5" />
-              </button>
             </div>
           </div>
 
           <div className="border-t border-[#E3EBE8] pt-5">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">3. Roof system</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">{buildingType === 'industrial' ? '3' : '2'}. Roof system</p>
             <div className="mt-3 grid gap-2">
               {[
                 ['gable', 'Gable', 'Two slopes meeting at a ridge'],
@@ -1357,7 +1400,7 @@ export default function BuildingDesignerPage() {
           </div>
 
           <div className="border-t border-[#E3EBE8] pt-5">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">4. Openings</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">{buildingType === 'industrial' ? '4' : '3'}. Openings</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {(['door', 'window'] as const).map((type) => (
                 <button key={type} type="button" onClick={() => { setSelectedOpening(type); if (selectedOpeningId !== null) setOpenings((current) => current.map((opening) => opening.id === selectedOpeningId ? { ...opening, type } : opening)) }} className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold capitalize ${selectedOpening === type ? 'border-[#2C8065] bg-[#EEF7F2] text-[#23634F]' : 'border-[#D6DFDC]'}`}>
@@ -1449,27 +1492,56 @@ export default function BuildingDesignerPage() {
           </div>
           </>
 
-        </aside>
+          </aside>
+          )}
+        </div>
 
-        <div className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:self-start">
+        {buildingType === 'industrial' && <div className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:self-start">
           <div className="overflow-hidden rounded-2xl border border-[#D6DFDC] bg-[#DDE9E5] shadow-sm">
-            <div className="flex items-center justify-between border-b border-[#C8D8D2] bg-white px-5 py-4">
-              <div><p className="text-sm font-bold">Live {mode} preview</p><p className="text-xs text-[#71847E]">Drag to orbit, scroll to zoom</p></div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C8D8D2] bg-white px-5 py-4">
+              <div>
+                <p className="text-sm font-bold">Live {mode} preview</p>
+                <p className="text-xs text-[#71847E]">Drag to orbit, scroll to zoom</p>
+              </div>
               <Ruler className="h-5 w-5 text-[#2C8065]" />
             </div>
             <div className="relative h-[420px] sm:h-[560px]">
-              <Canvas shadows frameloop="always" gl={{ preserveDrawingBuffer: true }} camera={{ position: [9, 7, 11], fov: 40 }}>
-                <color attach="background" args={['#DDE9E5']} />
-                <ambientLight intensity={1.8} />
-                <directionalLight position={[6, 10, 5]} intensity={3} castShadow />
-                <BuildingPreview mode="exterior" interiorWallColor="#D8E4E0" interiorFloorColor="#D8C8A8" interiorCeilingColor="#E7DED0" {...previewDimensions} system={system} wallColor={wallColor} wallPanel={wallPanel} panelTextureUrl={wallPanel === 'catalog' && selectedWallPanel ? getPanelTextureUrl(selectedWallPanel) : wallPanel === 'wood-grain' ? '/wall-panels/wood-panel-texture.png' : null} roofType={roofType} roofPitch={roofPitch} openings={openings} pendingOpening={pendingOpening} pendingPlacement={pendingPlacement} draggingOpeningId={draggingOpeningId} selectedOpeningId={selectedOpeningId} onPlaceOpening={placeOpening} onPreviewPlacement={setPendingPlacement} onMoveOpening={moveOpening} onStartOpeningDrag={setDraggingOpeningId} onSelectOpening={selectOpening} />
-                <gridHelper args={[18, 18, '#9AB4AA', '#B9CCC4']} position={[0, -(previewDimensions.height * (8 / Math.max(previewDimensions.length, previewDimensions.width, previewDimensions.height * 0.75, 1))) / 2, 0]} />
-                <OrbitControls enablePan={false} minDistance={6} maxDistance={40} target={[0, 0, 0]} />
-              </Canvas>
+              {(
+                <Canvas shadows frameloop="demand" dpr={[1, 1.5]} camera={{ position: [9, 7, 11], fov: 40 }}>
+                  <color attach="background" args={['#DDE9E5']} />
+                  <ambientLight intensity={1.8} />
+                  <directionalLight position={[6, 10, 5]} intensity={3} castShadow />
+                  <BuildingPreview
+                    mode="exterior"
+                    interiorWallColor="#D8E4E0"
+                    interiorFloorColor="#D8C8A8"
+                    interiorCeilingColor="#E7DED0"
+                    {...previewDimensions}
+                    system={buildingType === 'industrial' ? system : 'sandwich_panel'}
+                    wallColor={wallColor}
+                    wallPanel={buildingType === 'industrial' ? wallPanel : 'solid'}
+                    panelTextureUrl={buildingType === 'industrial' && wallPanel === 'catalog' && selectedWallPanel ? getPanelTextureUrl(selectedWallPanel) : buildingType === 'industrial' && wallPanel === 'wood-grain' ? '/wall-panels/wood-panel-texture.webp' : null}
+                    roofType={roofType}
+                    roofPitch={roofPitch}
+                    openings={openings}
+                    pendingOpening={pendingOpening}
+                    pendingPlacement={pendingPlacement}
+                    draggingOpeningId={draggingOpeningId}
+                    selectedOpeningId={selectedOpeningId}
+                    onPlaceOpening={placeOpening}
+                    onPreviewPlacement={setPendingPlacement}
+                    onMoveOpening={moveOpening}
+                    onStartOpeningDrag={setDraggingOpeningId}
+                    onSelectOpening={selectOpening}
+                  />
+                  <gridHelper args={[18, 18, '#9AB4AA', '#B9CCC4']} position={[0, -(previewDimensions.height * (8 / Math.max(previewDimensions.length, previewDimensions.width, previewDimensions.height * 0.75, 1))) / 2, 0]} />
+                  <OrbitControls enablePan={false} minDistance={6} maxDistance={40} target={[0, 0, 0]} />
+                </Canvas>
+              )}
             </div>
           </div>
 
-          <section className="rounded-2xl border border-[#B7D7C8] bg-white p-5 shadow-sm" aria-labelledby="panel-estimate-title">
+          {buildingType === 'industrial' && <section className="rounded-2xl border border-[#B7D7C8] bg-white p-5 shadow-sm" aria-labelledby="panel-estimate-title">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">Exterior wall materials</p>
@@ -1509,13 +1581,13 @@ export default function BuildingDesignerPage() {
                 </div>
               </div>
             )}
-          </section>
+          </section>}
 
           <div className="flex flex-col gap-4 rounded-2xl border border-[#D6DFDC] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">Design summary</p><p className="mt-1 text-lg font-bold">{dimensions.length || 0}&apos; × {dimensions.width || 0}&apos; × {dimensions.height || 0}&apos;</p><p className="text-sm text-[#71847E]">{system === 'steel_frame' ? 'Steel frame' : 'Sandwich panel'} · {roofType.replace('_', ' ')} roof · {roofPitch}:12 pitch · {designSummary}</p></div>
+            <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#55716A]">Design summary</p><p className="mt-1 text-lg font-bold">{dimensions.length || 0}&apos; × {dimensions.width || 0}&apos; × {dimensions.height || 0}&apos;</p><p className="text-sm text-[#71847E]">{buildingType === 'industrial' ? `${system === 'steel_frame' ? 'Steel frame' : 'Sandwich panel'} · ` : 'Residential · '}{roofType.replace('_', ' ')} roof · {roofPitch}:12 pitch · {designSummary}</p></div>
             <button type="button" className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#203238] px-5 py-3 text-sm font-bold text-white hover:bg-[#2C8065]"><Square className="h-4 w-4" /> Request a quote</button>
           </div>
-        </div>
+                    </div>}
       </section>
 
       {wallPanelCenterOpen && (

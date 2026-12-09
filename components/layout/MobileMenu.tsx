@@ -127,6 +127,16 @@ export function MobileMenu({
                     </Link>
                   </li>
 
+                  <li>
+                    <Link
+                      href="/configure-house"
+                      onClick={onClose}
+                      className="flex min-h-[44px] items-center rounded-lg px-4 text-base font-semibold text-[#1F2937] transition-colors hover:bg-[#FEF3C7]"
+                    >
+                      Configure the House
+                    </Link>
+                  </li>
+
                   {/* Services — expandable */}
                   <li>
                     <button

@@ -85,6 +85,13 @@ export function Navigation({ className, onLinkClick }: NavigationProps) {
           </Link>
         </li>
 
+        <li>
+          <Link href="/configure-house" onClick={() => onLinkClick?.()} className={linkClass}>
+            Configure the House
+            <span className="absolute bottom-1 left-4 right-4 h-0.5 bg-[#F59E0B] scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-full" />
+          </Link>
+        </li>
+
         {/* Services */}
         <li
           ref={dropdownRef}
