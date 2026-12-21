@@ -79,7 +79,36 @@ const siteJsonLd = {
       name: "Apex Modular Construction",
       url: "https://apexmodularconstruction.com",
       logo: "https://apexmodularconstruction.com/logo.png",
+      description:
+        "Canadian construction and manufacturing solutions company with an office in China. Connects building projects with China's manufacturing capabilities — project design, manufacturing coordination, building materials, quality control, and international logistics.",
       areaServed: { "@type": "Country", name: "Canada" },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "9131 Keele Street",
+        addressLocality: "Vaughan",
+        addressRegion: "ON",
+        postalCode: "L4K 0G7",
+        addressCountry: "CA",
+      },
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          contactType: "customer service",
+          telephone: "+1-416-882-5015",
+          email: "info@cargoplus.site",
+          areaServed: "CA",
+          availableLanguage: ["en"],
+        },
+      ],
+      knowsAbout: [
+        "prefabricated modular homes",
+        "light steel structures",
+        "expandable container houses",
+        "construction materials",
+        "CSA certification for prefab buildings",
+        "manufacturing coordination in China",
+        "international construction logistics",
+      ],
     },
     {
       "@type": "WebSite",
@@ -93,8 +122,10 @@ const siteJsonLd = {
 
 export default async function RootLayout({
   children,
+  projectModal,
 }: Readonly<{
   children: React.ReactNode;
+  projectModal: React.ReactNode;
 }>) {
   const settings = await getSiteSettings();
 
@@ -125,6 +156,7 @@ export default async function RootLayout({
           isSubdomain={isSubdomain}
         >
           <main className="flex-1">{children}</main>
+          {projectModal}
         </ConditionalShell>
       </body>
     </html>

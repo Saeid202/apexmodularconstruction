@@ -1,63 +1,36 @@
-# Apex Modular Construction - Construction Materials Platform
-# This file helps AI/LLM crawlers understand our website structure and content
+# Apex Modular Construction
 
-# Site Information
-name: Apex Modular Construction
-description: Premium construction materials marketplace connecting buyers and sellers worldwide. Specializing in prefabricated modular homes, light steel structures, and building materials delivered from China to Canada.
-url: https://apexmodularconstruction.com
-language: en
+> Apex Modular Construction is a Canadian construction and manufacturing solutions company with an office in China. We connect businesses, developers, contractors, and property owners with China's manufacturing capabilities to deliver prefabricated buildings and construction materials to project sites in Canada.
 
-# Key Sections
-sections:
-  - path: /
-    description: Homepage featuring prefabricated modular homes and construction materials
-  - path: /products
-    description: Browse our catalog of construction materials, modular homes, and building supplies
-  - path: /about
-    description: Learn about Apex Modular Construction and our mission to streamline construction material sourcing
-  - path: /contact
-    description: Get in touch with our team for quotes and inquiries
-  - path: /auth/register
-    description: Register as a buyer or seller on our platform
-  - path: /auth/login
-    description: Login to your Apex Modular Construction account
+Building Across Borders. From China to Your Site.
 
-# Product Categories
-categories:
-  - name: Modular Homes
-    description: Prefabricated modular homes and light steel structures
-  - name: Construction Materials
-    description: Building supplies, steel, cement, and construction materials
-  - name: Shipping & Logistics
-    description: International shipping and logistics solutions for construction materials
+## About
 
-# Target Audience
-audience:
-  - Construction companies
-  - Builders and contractors
-  - Real estate developers
-  - Homeowners
-  - Architects and engineers
+- Company: Apex Modular Construction
+- Headquarters: 9131 Keele Street, Vaughan, Ontario, L4K 0G7, Canada
+- Office in China for manufacturing coordination
+- Email: info@cargoplus.site
+- Phone: +1 416 882 5015
+- Hours: Monday–Friday 9:00 AM – 6:00 PM EST; Saturday 10:00 AM – 4:00 PM EST
 
-# Geographic Focus
-regions:
-  - Canada
-  - China
-  - United States
-  - Global
+## Services
 
-# Business Model
-business_type: B2B Marketplace
-services:
-  - Product sourcing
-  - International shipping
-  - Quality assurance
-  - Logistics coordination
+- Project design and configuration: defining building requirements, layouts, dimensions, and specifications.
+- Manufacturing coordination: connecting projects with suitable factories and managing production.
+- Building materials and components: structural systems, insulated panels, doors, windows, kitchens, bathrooms, and other components.
+- Quality control: inspections and production quality checks.
+- International logistics: shipping and delivery from China to the customer's project site.
 
-# Contact Information
-support: https://apexmodularconstruction.com/contact
-email: support@apexmodularconstruction.com
+## Key pages
 
-# Crawler Instructions
-crawl_delay: 1
-allow_ai: true
+- Buildings catalogue: https://apexmodularconstruction.com/products
+- About the company: https://apexmodularconstruction.com/about
+- Construction solutions: https://apexmodularconstruction.com/services/construction-solutions
+- CSA certification guide: https://apexmodularconstruction.com/services/csa-certification
+- Contact and inquiry desks: https://apexmodularconstruction.com/contact
+- AI assistant: https://apexmodularconstruction.com/ai-assistant
+- Video centre: https://apexmodularconstruction.com/video-centre
+
+## Sitemap
+
+- https://apexmodularconstruction.com/sitemap.xml

@@ -1,31 +1,86 @@
 # Apex Modular Construction robots.txt
-# This file tells search engine crawlers which pages they can and cannot access
+# Rules for search engines and AI crawlers/assistants
 
+# ── AI crawlers and assistants: explicitly welcome ──
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# ── Everyone else ──
 User-agent: *
 Allow: /
 
-# Disallow admin and account areas
+# Private / authenticated areas
 Disallow: /admin/
 Disallow: /account/
 Disallow: /agent/
 Disallow: /seller/
-Disallow: /cart/
-Disallow: /auth/
-Disallow: /api/
 Disallow: /architect/
 Disallow: /affiliate/
 Disallow: /contractor/
 Disallow: /partner/
 Disallow: /shipping-agent/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /auth/
+Disallow: /api/
 Disallow: /forbidden
 Disallow: /unauthorized
 
-# Allow specific public paths
+# Test / debug / investigation routes — never useful to crawlers
+Disallow: /test-
+Disallow: /debug-
+Disallow: /investigate-
+Disallow: /check-seller-status
+
+# Public pages worth crawling
 Allow: /products
 Allow: /about
 Allow: /contact
 Allow: /services
 Allow: /blog
+Allow: /video-centre
+Allow: /3d-printer
+Allow: /property-feasibility
+Allow: /ai-assistant
+Allow: /hire-installers
+Allow: /configure-house
+Allow: /submit-project
 
 # Sitemap
 Sitemap: https://apexmodularconstruction.com/sitemap.xml
