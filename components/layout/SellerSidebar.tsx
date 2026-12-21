@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Menu, X, Home, Package2, Settings, Users, ShoppingCart, ChevronRight, Store } from "lucide-react";
+import { Menu, X, Home, Package2, Settings, Users, ShoppingCart, ChevronRight, Store, FolderKanban } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -14,6 +14,7 @@ const menuItems = [
   { id: "profile", label: "Profile", icon: Users, href: "/seller/profile" },
   { id: "products", label: "Products", icon: Package2, href: "/seller/products" },
   { id: "orders", label: "Orders", icon: ShoppingCart, href: "/seller/orders" },
+  { id: "projects", label: "Projects", icon: FolderKanban, href: "/seller/projects" },
   { id: "settings", label: "Settings", icon: Settings, href: "/seller/settings" },
 ];
 

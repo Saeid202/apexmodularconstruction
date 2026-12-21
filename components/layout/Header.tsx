@@ -130,16 +130,11 @@ export function Header({ cmsNav }: HeaderProps) {
         }`}
       >
         <div className="relative z-10 mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-10">
-          {/* `1fr auto 1fr` rather than `auto 1fr auto`: equal outer tracks make
-           * the nav sit dead centre in the bar regardless of how wide the logo or
-           * the action cluster happen to be. With `auto 1fr auto` the nav was only
-           * centred inside the leftover space, so it drifted off-centre whenever
-           * the two sides differed in width — which they always do. */}
-          <div className="flex h-20 items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+          <div className="flex h-20 items-center justify-between gap-4">
             {/* Logo */}
             <Link
               href="/"
-              className="flex shrink-0 items-center transition-opacity hover:opacity-75 lg:justify-self-start"
+              className="flex shrink-0 items-center transition-opacity hover:opacity-75"
             >
               {(!settings || settings.logo_style === 'complete-banner') && (
                 <div
@@ -180,7 +175,7 @@ export function Header({ cmsNav }: HeaderProps) {
             {/* Centred navigation. A plain div, not a <nav>: Navigation and
              * CmsNavigation each render their own nav landmark, and nesting them
              * inside a third would give screen readers duplicate landmarks. */}
-            <div className="hidden items-center justify-center lg:flex lg:justify-self-center">
+            <div className="hidden items-center justify-center xl:flex">
               <Navigation
                 onOpenSellerAuth={(mode) => setSellerAuthModal({ open: true, mode })}
               />
@@ -188,15 +183,15 @@ export function Header({ cmsNav }: HeaderProps) {
             </div>
 
             {/* Right side actions */}
-            <div className="flex shrink-0 items-center gap-2 lg:justify-self-end">
+            <div className="flex shrink-0 items-center gap-2">
               <CartBadge />
-              <div className="hidden items-center gap-2 lg:flex">
+              <div className="hidden items-center gap-2 xl:flex">
                 <InstallButton />
                 <HeaderAuth />
               </div>
               <button
                 onClick={() => setIsMobileMenuOpen(true)}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EA580C] text-white transition-colors hover:bg-[#C2410C] lg:hidden"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EA580C] text-white transition-colors hover:bg-[#C2410C] xl:hidden"
                 aria-label="Open menu"
               >
                 <Menu className="h-5 w-5" />

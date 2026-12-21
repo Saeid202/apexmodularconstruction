@@ -48,7 +48,7 @@ const CUSTOMER_STEPS = [
     description:
       'Send us your drawings, floor plans, land dimensions, project requirements, or even just your idea. Our team will review the project and work with our manufacturing and construction partners to develop a suitable solution and provide you with a project offer.',
     action: 'Submit Your Project',
-    href: 'mailto:hello@apexmodularconstruction.com?subject=Project%20Submission',
+    href: '/submit-project',
   },
   {
     id: 'develop-with-apex',
@@ -70,14 +70,6 @@ function CustomerStepAction({ step }: { step: (typeof CUSTOMER_STEPS)[number] })
       <ArrowRight aria-hidden className="h-3.5 w-3.5" />
     </>
   )
-
-  if (step.id === 'bring-project') {
-    return (
-      <a href={step.href} className={STEP_ACTION_CLASS}>
-        {content}
-      </a>
-    )
-  }
 
   return (
     <Link href={step.href} className={STEP_ACTION_CLASS}>

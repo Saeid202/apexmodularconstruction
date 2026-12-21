@@ -29,6 +29,33 @@ remains shared at the product level.
 
 Run the focused checks with `npx tsx scripts/test-size-options.ts`.
 
+## Project submissions
+
+Apply `supabase/migrations/069_project_inquiry_documents.sql` after the existing
+inquiries schema. It creates private document storage; submissions are unavailable
+until the migration is applied and the server's Supabase service role is configured.
+Admins can review submissions and download documents under **Inquiries**. The form
+does not send email notifications. Run
+`node --import tsx --test tests\project-submissions.test.ts` for focused checks.
+
+Apply `supabase/migrations/071_project_submission_uploads.sql` after migrations 069
+and 070 for resumable direct uploads. There is no application-level document-count
+or combined-size limit; Supabase's global per-file and account limits still apply.
+Set the global file-size limit in Supabase Storage settings as needed. Uploads use
+private storage and must finish within the provider's resumable upload lifetime.
+
+Set `CRON_SECRET` in Vercel's production environment before deploying. The scheduled
+daily cleanup removes abandoned or cancelled uploads after 48 hours; production
+submissions are disabled if the secret is missing. For non-Vercel hosting, schedule
+the cleanup endpoint in `vercel.json` with `Authorization: Bearer <CRON_SECRET>`.
+
+Apply `supabase/migrations/070_project_inquiry_assignments.sql` after migration 069
+to enable seller assignments. In **Admin > Inquiries**, assign an active seller to a
+project; that seller can then view it and download its documents under **Seller
+Centre > Projects**. Existing submissions remain private until assigned. Each project
+can have one seller, and removing or changing the assignment revokes access.
+Previously issued document download links expire after 60 seconds.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

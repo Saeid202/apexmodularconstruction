@@ -12,8 +12,7 @@
  * CTAs rather than only the text changing.
  */
 
-import { Carousel } from '@/components/marketing/Carousel'
-import { Display, MediaCard, PillLink } from '@/components/marketing/ui'
+import Link from 'next/link'
 
 type SlideData = {
   title?: string
@@ -37,9 +36,7 @@ interface HeroCarouselProps {
   slide?: SlideData | null
 }
 
-// Bright luxury-home photo used for every slide; the CMS image (very dark) is ignored.
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1920&h=1080&fit=crop&q=80'
+const FALLBACK_IMAGE = '/apex-global-construction-connection.png'
 
 const DEFAULT_SLIDE: SlideData = {
   headline: 'Design it online. Built in the factory. Delivered to your site.',
@@ -47,13 +44,10 @@ const DEFAULT_SLIDE: SlideData = {
   image_url: FALLBACK_IMAGE,
 }
 
-export function HeroCarousel({
-  slides = [],
-  autoplay = false,
-  autoplayInterval = 6,
-  slide,
-}: HeroCarouselProps) {
-  const source = slides.length > 0 ? slides : slide ? [slide] : [DEFAULT_SLIDE]
+export function HeroCarousel({}: HeroCarouselProps) {
+  // This supplied artwork is a complete hero banner, so CMS image URLs must not
+  // replace or darken it. Keep the carousel data only for future text-driven slides.
+  const source = [DEFAULT_SLIDE]
 
   return (
     <section aria-label="Featured" data-ai-context="hero-section">
@@ -76,24 +70,9 @@ export function HeroCarousel({
         }}
       />
 
-      <Carousel
-        label="Featured buildings"
-        dots="overlay"
-        autoplay={autoplay}
-        interval={autoplayInterval}
-      >
-        {source.map((item, index) => (
-          <HeroSlide
-            key={index}
-            slide={item}
-            priority={index === 0}
-            // Only the first slide supplies the page's h1. Every slide used to
-            // render one, so adding a second hero slide in the CMS silently gave
-            // the page three h1 elements.
-            isPrimary={index === 0}
-          />
-        ))}
-      </Carousel>
+      {source.map((item, index) => (
+        <HeroSlide key={index} slide={item} priority={index === 0} />
+      ))}
     </section>
   )
 }
@@ -101,63 +80,29 @@ export function HeroCarousel({
 function HeroSlide({
   slide,
   priority,
-  isPrimary,
 }: {
   slide: SlideData
   priority: boolean
-  isPrimary: boolean
 }) {
-  const headline = slide.headline || slide.title || DEFAULT_SLIDE.headline!
-  const subtext = slide.subtext || slide.subtitle || slide.trust_line || DEFAULT_SLIDE.subtext
-
-  // A slide can switch its own CTA off in the CMS. The reference hero always
-  // carries two pills, so rather than dropping to a single button we promote the
-  // secondary action and fall back to a contact route for the second slot.
-  const ctaEnabled = slide.cta_enabled ?? true
-  const primary = ctaEnabled
-    ? { label: slide.cta_text || 'Explore Models', href: slide.cta_link || '/products' }
-    : {
-        label: slide.cta_secondary_text || 'Explore Models',
-        href: slide.cta_secondary_link || '/products',
-      }
-  const secondary = ctaEnabled
-    ? {
-        label: slide.cta_secondary_text || 'Explore Models',
-        href: slide.cta_secondary_link || '/products',
-      }
-    : { label: 'Talk to a Specialist', href: '/contact' }
-
   return (
-    <MediaCard
-      src={FALLBACK_IMAGE}
-      alt={slide.title || 'Apex Modular Construction prefabricated building'}
-      overlay="centred"
-      rounded="none"
-      priority={priority}
-      className="h-[520px] sm:h-[600px] lg:h-[660px]"
+    <div
+      className="relative w-full overflow-hidden bg-white"
+      aria-label={slide.title || 'Apex Global Construction Connection'}
     >
-      <div className="flex h-full items-center justify-center px-6 text-center sm:px-16">
-        <div className="max-w-3xl">
-          <Display as={isPrimary ? 'h1' : 'p'} size="xl" invert>
-            {headline}
-          </Display>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={FALLBACK_IMAGE}
+        alt={slide.title || 'Apex Global Construction Connection'}
+        className="block h-auto w-full"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
+      />
 
-          {subtext && (
-            <p className="on-media mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-white/90 md:text-base">
-              {subtext}
-            </p>
-          )}
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <PillLink href={primary.href} variant="gold" size="md" data-ai-cta="primary">
-              {primary.label}
-            </PillLink>
-            <PillLink href={secondary.href} variant="light" size="md">
-              {secondary.label}
-            </PillLink>
-          </div>
-        </div>
-      </div>
-    </MediaCard>
+      <Link
+        href="/building-designer"
+        aria-label="Start Your Project"
+        className="absolute left-1/2 top-[87.8%] z-10 h-[7.2%] w-[22.5%] -translate-x-1/2 rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F59E0B]/80"
+      />
+    </div>
   )
 }
