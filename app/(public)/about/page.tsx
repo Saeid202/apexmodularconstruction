@@ -7,7 +7,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: "Learn about Apex Modular Construction - your trusted marketplace for construction materials and industrial robots from China to Canada.",
+  description: "Apex Modular Construction is a Canadian construction and manufacturing solutions company with an office in China — connecting your building projects with China's manufacturing capabilities.",
 };
 
 export default async function AboutPage() {
@@ -40,41 +40,33 @@ export default async function AboutPage() {
     <div class="relative aspect-video rounded-xl overflow-hidden mb-8">
       <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1200&q=80" alt="Construction site" class="object-cover w-full h-full" />
     </div>
-    <p class="lead"><strong>Apex Modular Construction</strong><br/>Building a Smarter Future for Construction</p>
-    <p>Apex Modular Construction is a technology-driven construction platform transforming the way buildings are designed, manufactured, and delivered.</p>
-    <p>The traditional construction industry is fragmented. Architects, engineers, contractors, material suppliers, manufacturers, distributors, and developers often operate through disconnected systems—creating unnecessary costs, delays, waste, and complexity.</p>
-    <p><strong>Apex is building a different model.</strong></p>
-    <p>Our platform connects digital design, building systems, materials, manufacturing, logistics, and construction into one integrated ecosystem.</p>
-    <h2>From Design to Reality</h2>
-    <p>With Apex, a building can begin digitally. Customers can explore, configure, and customize their building through a technology-enabled design experience. Once the design and specifications are finalized, Apex connects the project with suitable manufacturing and construction partners.</p>
-    <p>Instead of treating construction as a series of disconnected activities, we are creating a digital supply chain for buildings.</p>
-    <p>Our platform can support the production of:</p>
+    <p class="lead"><strong>Apex Modular Construction</strong><br/>Building Across Borders. From China to Your Site.</p>
+    <p><strong>Apex Modular Construction</strong> is a Canadian construction and manufacturing solutions company with an office in China. We help businesses, developers, contractors, and property owners bring their building projects to life by connecting them with China's manufacturing capabilities.</p>
+    <p>From project design and engineering coordination to factory selection, manufacturing, quality control, and international shipping, Apex manages the process of turning building concepts into manufactured products delivered directly to your project site.</p>
+
+    <h2>What We Do</h2>
+    <p>We make it easier to build with China's manufacturing industry.</p>
+    <p>Our team works with customers to understand their project requirements, identify suitable manufacturers, coordinate production, and arrange delivery to the destination site.</p>
+    <p>Our services include:</p>
     <ul>
-      <li>Modular and prefab buildings</li>
-      <li>Light steel frame structures</li>
-      <li>Wall, floor, and roof systems</li>
-      <li>Insulated and structural panels</li>
-      <li>Prefabricated bathrooms and utility modules</li>
-      <li>Doors, windows, flooring, kitchens, and other building materials</li>
+      <li><strong>Project Design &amp; Configuration:</strong> Helping customers define their building requirements, layouts, dimensions, and specifications.</li>
+      <li><strong>Manufacturing Coordination:</strong> Connecting projects with suitable factories and managing the manufacturing process.</li>
+      <li><strong>Building Materials &amp; Components:</strong> Sourcing and coordinating the production of structural systems, insulated panels, doors, windows, kitchens, bathrooms, and other building components.</li>
+      <li><strong>Quality Control:</strong> Coordinating inspections and production quality checks.</li>
+      <li><strong>International Logistics:</strong> Managing shipping and delivery from China to the customer's project site.</li>
     </ul>
-    <p>These components can be manufactured through qualified factories and delivered to the project site for efficient assembly.</p>
-    <h2>Manufacturing Without Borders</h2>
-    <p>Apex is designed as a global platform launched from Canada.</p>
-    <p>We connect customers and construction projects with manufacturing capabilities in different markets, while focusing on the requirements of the destination market. This allows us to access competitive manufacturing capacity while building a system that can support local standards, engineering requirements, logistics, and installation.</p>
-    <p>Our long-term vision is not simply to import buildings.</p>
-    <p>Our vision is to build a global network of building manufacturers and suppliers that can serve local construction markets through one digital platform.</p>
-    <h2>Technology at the Core</h2>
-    <p>Apex combines construction expertise with artificial intelligence and digital technology.</p>
-    <p>Our goal is to simplify complex construction decisions—from selecting building systems and materials to configuring a building, estimating costs, coordinating manufacturing, and managing delivery.</p>
-    <p>Over time, Apex will develop an intelligent construction ecosystem where customers, manufacturers, designers, engineers, suppliers, and builders can work through a connected digital platform.</p>
-    <h2>A New Construction Economy</h2>
-    <p>We believe the future of construction will move from job-site production to factory production, from fragmented supply chains to integrated platforms, and from manual processes to intelligent digital workflows.</p>
-    <p>Apex is building the infrastructure for that transition.</p>
+
+    <h2>Canada-Based. Connected to China.</h2>
+    <p>Apex operates from Canada with an office in China, giving our customers access to manufacturing capabilities, local coordination, and international supply chains.</p>
+    <p>We bridge the gap between customers in international markets and manufacturers in China, making cross-border construction projects simpler, more accessible, and more efficient.</p>
+
+    <h2>From Your Project to Your Site.</h2>
+    <p>Whether you are planning a modular home, a villa, or a small residential building, Apex helps coordinate the journey from initial requirements to factory production and final delivery.</p>
     <p class="text-center font-bold" style="color: #1F2937; margin-top: 2rem; font-size: 1.25rem;">
-      Design digitally. Manufacture efficiently. Build smarter.
+      You bring the project. We connect the manufacturing, coordinate the process, and deliver to your site.
     </p>
     <p class="text-center text-sm text-gray-500">
-      Apex Modular Construction — Building the Next Generation of Construction.
+      Apex Modular Construction — Configure. Manufacture. Deliver.
     </p>
   `;
 
@@ -83,7 +75,7 @@ export default async function AboutPage() {
       <PageHeader
         eyebrow="Our Story"
         title={<>About <span style={{ color: '#1F2937' }}>Apex Modular Construction</span></>}
-        subtitle="Connecting Canadian customers with trusted Chinese manufacturers of construction materials and modular solutions."
+        subtitle="Building Across Borders. From China to Your Site."
       />
       <div className="container mx-auto px-6 py-12 max-w-4xl">
         <div

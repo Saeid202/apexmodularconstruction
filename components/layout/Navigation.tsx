@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState, useRef, useEffect } from 'react'
-import { Building2, ChevronDown, Wrench, ShieldCheck } from 'lucide-react'
+import { ChevronDown, Wrench, ShieldCheck } from 'lucide-react'
 
 const PURPLE = '#1F2937'
 
@@ -45,19 +45,18 @@ export function Navigation({ className, onLinkClick }: NavigationProps) {
   // The header is a white surface, so links are ink-on-white with a brand
   // underline on hover.
   const linkClass =
-    'group relative flex items-center rounded-full px-4 py-2 text-[15px] font-semibold whitespace-nowrap text-neutral-900 transition-colors hover:bg-[#1F2937]/10 hover:text-[#1F2937] focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:outline-none'
+    'group relative flex items-center rounded-full px-2 py-2 text-[15px] font-semibold whitespace-nowrap text-neutral-900 transition-colors hover:bg-[#1F2937]/10 hover:text-[#1F2937] focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:outline-none 2xl:px-4'
 
   return (
     <nav className={className}>
       <ul className="flex items-center gap-1">
-        {/* About Us
+        {/* About Us */}
         <li>
           <Link href="/about" onClick={() => onLinkClick?.()} className={linkClass}>
             About Us
             <span className="absolute bottom-1 left-3.5 right-3.5 h-0.5 bg-[#1F2937] scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-full" />
           </Link>
         </li>
-        */}
 
         {/* Buildings */}
         <li>
@@ -67,27 +66,16 @@ export function Navigation({ className, onLinkClick }: NavigationProps) {
           </Link>
         </li>
 
-        {/* Materials — `all-materials` is the identifier the catalogue uses for
-            "materials mode, everything"; `?category=materials` matched no slug. */}
         <li>
-          <Link href="/products?category=all-materials" onClick={() => onLinkClick?.()} className={linkClass}>
-            Materials
-            <span className="absolute bottom-1 left-3.5 right-3.5 h-0.5 bg-[#1F2937] scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-full" />
-          </Link>
-        </li>
-
-        {/* Building Designer */}
-        <li>
-          <Link href="/building-designer" onClick={() => onLinkClick?.()} className={linkClass}>
-            <Building2 className="mr-1.5 h-4 w-4" />
-            Design Your Building
+          <Link href="/configure-house" onClick={() => onLinkClick?.()} className={linkClass}>
+            Configure the House
             <span className="absolute bottom-1 left-4 right-4 h-0.5 bg-[#F59E0B] scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-full" />
           </Link>
         </li>
 
         <li>
-          <Link href="/configure-house" onClick={() => onLinkClick?.()} className={linkClass}>
-            Configure the House
+          <Link href="/submit-project" onClick={() => onLinkClick?.()} className={linkClass}>
+            Submit Your Project
             <span className="absolute bottom-1 left-4 right-4 h-0.5 bg-[#F59E0B] scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-full" />
           </Link>
         </li>

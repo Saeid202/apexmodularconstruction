@@ -56,7 +56,7 @@ export function MobileMenu({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 xl:hidden">
           {/* Backdrop */}
           <motion.div
             className="absolute inset-0 bg-black/50"
@@ -92,6 +92,17 @@ export function MobileMenu({
               {/* Navigation links */}
               <nav className="flex-1 overflow-y-auto p-4">
                 <ul className="space-y-1">
+                  {/* About Us */}
+                  <li>
+                    <Link
+                      href="/about"
+                      onClick={onClose}
+                      className="flex min-h-[44px] items-center rounded-lg px-4 text-base font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      About Us
+                    </Link>
+                  </li>
+
                   {/* Buildings */}
                   <li>
                     <Link
@@ -103,30 +114,6 @@ export function MobileMenu({
                     </Link>
                   </li>
 
-                  {/* Materials — `all-materials` is the identifier the catalogue
-                      uses for "materials mode, everything". The previous
-                      `?category=materials` matched no category slug. */}
-                  <li>
-                    <Link
-                      href="/products?category=all-materials"
-                      onClick={onClose}
-                      className="flex min-h-[44px] items-center rounded-lg px-4 text-base font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
-                    >
-                      Materials
-                    </Link>
-                  </li>
-
-                  {/* Building Designer */}
-                  <li>
-                    <Link
-                      href="/building-designer"
-                      onClick={onClose}
-                      className="flex min-h-[44px] items-center rounded-lg px-4 text-base font-semibold text-[#1F2937] transition-colors hover:bg-[#FEF3C7]"
-                    >
-                      Design Your Building
-                    </Link>
-                  </li>
-
                   <li>
                     <Link
                       href="/configure-house"
@@ -134,6 +121,16 @@ export function MobileMenu({
                       className="flex min-h-[44px] items-center rounded-lg px-4 text-base font-semibold text-[#1F2937] transition-colors hover:bg-[#FEF3C7]"
                     >
                       Configure the House
+                    </Link>
+                  </li>
+
+                  <li>
+                    <Link
+                      href="/submit-project"
+                      onClick={onClose}
+                      className="flex min-h-[44px] items-center rounded-lg px-4 text-base font-semibold text-[#1F2937] transition-colors hover:bg-[#FEF3C7]"
+                    >
+                      Submit Your Project
                     </Link>
                   </li>
 
