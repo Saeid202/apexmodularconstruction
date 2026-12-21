@@ -56,14 +56,12 @@ export function HeroCarousel({}: HeroCarouselProps) {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             '@context': 'https://schema.org',
-            '@type': 'Offer',
+            '@type': 'Service',
             name: source[0]?.headline || source[0]?.title || DEFAULT_SLIDE.headline,
             description: source[0]?.subtext || source[0]?.subtitle || DEFAULT_SLIDE.subtext,
-            category: 'Construction Materials',
-            offeredBy: {
-              '@type': 'Organization',
-              name: 'Apex Modular Construction',
-              url: 'https://apexmodularconstruction.com',
+            serviceType: 'Prefabricated modular building design, manufacturing, and delivery',
+            provider: {
+              '@id': 'https://apexmodularconstruction.com/#organization',
             },
             areaServed: { '@type': 'Country', name: 'Canada' },
           }),
