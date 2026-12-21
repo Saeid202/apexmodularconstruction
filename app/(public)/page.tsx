@@ -14,9 +14,11 @@ import type { Metadata } from 'next'
 export const revalidate = 0
 
 export const metadata: Metadata = {
-  title: 'Apex Modular Construction - Design It Online. Built in the Factory. Delivered to your site.',
+  title: {
+    absolute: 'Apex Modular Construction | Prefab Homes from China to Canada',
+  },
   description:
-    'Premium construction materials marketplace. Prefabricated modular homes, light steel structures, and building materials delivered from China to Canada with CSA compliance.',
+    'Prefabricated modular homes and light steel structures manufactured in China and delivered to your site in Canada, with CSA compliance.',
   alternates: {
     canonical: '/',
   },

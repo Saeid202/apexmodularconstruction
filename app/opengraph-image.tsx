@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Shanghai Apex Modular Construction - Your Trusted Partner for Construction Success";
+export const alt = "Apex Modular Construction - Prefab homes and materials from China to Canada";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

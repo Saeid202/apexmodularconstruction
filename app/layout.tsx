@@ -18,11 +18,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "Apex Modular Construction - Prefabricated Homes & Materials Marketplace",
+    default: "Apex Modular Construction | Prefab Homes & Materials",
     template: "%s | Apex Modular Construction",
   },
   description:
-    "Buy prefabricated and expandable container homes, modular houses and construction materials in Canada. CSA-aware guidance, secure CAD payment and delivery from trusted manufacturers.",
+    "Buy prefabricated and expandable container homes, modular houses and construction materials in Canada. CSA-aware guidance and CAD pricing.",
   keywords: [
     "prefabricated homes Canada",
     "expandable container house",
@@ -41,13 +41,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_CA",
     siteName: "Apex Modular Construction",
-    title: "Apex Modular Construction - Prefabricated Homes & Materials Marketplace",
+    title: "Apex Modular Construction | Prefab Homes & Materials",
     description:
       "Prefabricated and expandable homes plus construction materials from trusted manufacturers. Secure payment in CAD and delivery across Canada.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Apex Modular Construction - Prefabricated Homes & Materials Marketplace",
+    title: "Apex Modular Construction | Prefab Homes & Materials",
     description:
       "Prefabricated and expandable homes plus construction materials from trusted manufacturers.",
   },
