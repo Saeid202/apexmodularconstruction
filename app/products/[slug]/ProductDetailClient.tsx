@@ -577,15 +577,7 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
                         }}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={img.url} alt="" className="h-full w-full object-cover" />
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Info card */}
+                        <img src={img.url} alt={img.altText ?? `${product.name} photo ${idx + 1}`} className="h-full w-full object-cover" />
             <div className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
               <div className="px-5 pt-5 pb-4 sm:px-6">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -849,8 +841,8 @@ export function ProductDetailClient({ product }: { product: ProductWithRelations
                             }}
                             className="aspect-[4/3] overflow-hidden rounded-lg border border-gray-200 bg-gray-50"
                           >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={img.url} alt="" className="h-full w-full object-cover" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={img.url} alt={img.altText ?? `${product.name} photo ${idx + 1}`} className="h-full w-full object-cover" />
                           </button>
                         ))}
                       </div>

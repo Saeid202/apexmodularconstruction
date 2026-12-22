@@ -889,7 +889,7 @@ export function KitchenStudio({ onExit }: { onExit: () => void }) {
             
             {savedScans.length > 0 ? (
               <div className="w-full aspect-[4/3] bg-gray-100 rounded-xl overflow-hidden relative mb-6 border border-gray-200 shadow-sm group">
-                <img src={savedScans[savedScans.length-1].photo} className="w-full h-full object-cover" />
+                <img src={savedScans[savedScans.length-1].photo} className="w-full h-full object-cover" alt="Latest wall scan" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-3">
                   <span className="text-white text-sm font-bold">Latest Scan: Wall {savedScans.length}</span>
                 </div>
